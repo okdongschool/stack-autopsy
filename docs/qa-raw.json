@@ -1,0 +1,185 @@
+{
+  "checkedAt": "2026-12-22T14:22:51.278Z",
+  "baseUrl": "https://stack-autopsy.linda1476.workers.dev",
+  "ssrResults": [
+    {
+      "route": "/",
+      "status": 200,
+      "rawLen": 184922,
+      "textLen": 3113,
+      "hasNoIndex": false,
+      "hasTitle": true,
+      "hasOg": true,
+      "hasLocalhost": false
+    },
+    {
+      "route": "/tools/postgresql",
+      "status": 200,
+      "rawLen": 28699,
+      "textLen": 2224,
+      "hasNoIndex": false,
+      "hasTitle": true,
+      "hasOg": true,
+      "hasLocalhost": true
+    },
+    {
+      "route": "/tools/grafana",
+      "status": 200,
+      "rawLen": 29413,
+      "textLen": 2350,
+      "hasNoIndex": false,
+      "hasTitle": true,
+      "hasOg": true,
+      "hasLocalhost": false
+    },
+    {
+      "route": "/tools/supabase",
+      "status": 200,
+      "rawLen": 28259,
+      "textLen": 2059,
+      "hasNoIndex": false,
+      "hasTitle": true,
+      "hasOg": true,
+      "hasLocalhost": false
+    },
+    {
+      "route": "/categories/software-development-databases",
+      "status": 200,
+      "rawLen": 24605,
+      "textLen": 1127,
+      "hasNoIndex": false,
+      "hasTitle": true,
+      "hasOg": true,
+      "hasLocalhost": false
+    },
+    {
+      "route": "/findings",
+      "status": 200,
+      "rawLen": 37928,
+      "textLen": 2962,
+      "hasNoIndex": false,
+      "hasTitle": true,
+      "hasOg": true,
+      "hasLocalhost": false
+    },
+    {
+      "route": "/stack",
+      "status": 200,
+      "rawLen": 170176,
+      "textLen": 532,
+      "hasNoIndex": false,
+      "hasTitle": true,
+      "hasOg": true,
+      "hasLocalhost": false
+    },
+    {
+      "route": "/robots.txt",
+      "status": 200,
+      "rawLen": 89,
+      "textLen": 87,
+      "hasNoIndex": false,
+      "hasTitle": false,
+      "hasOg": false,
+      "hasLocalhost": false
+    },
+    {
+      "route": "/sitemap.xml",
+      "status": 200,
+      "rawLen": 4782,
+      "textLen": 2446,
+      "hasNoIndex": false,
+      "hasTitle": false,
+      "hasOg": false,
+      "hasLocalhost": false
+    }
+  ],
+  "ogImage": {
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 37236
+  },
+  "layoutMetrics": [
+    {
+      "viewport": "desktop-1440",
+      "url": "https://stack-autopsy.linda1476.workers.dev/",
+      "title": "도입 전 3분 — 스택 부검 (StackAutopsy)",
+      "innerWidth": 1440,
+      "scrollWidth": 1425,
+      "overflowPx": 0,
+      "bodyFontSize": "16px",
+      "bodyColor": "rgb(20, 20, 19)",
+      "bodyBg": "rgb(247, 245, 240)",
+      "h1Text": "AI가 권한 개발 도구, 도입 전에 공식 원장으로 대조합니다.",
+      "hasLedgerTitle": "PostgreSQL"
+    },
+    {
+      "viewport": "mobile-375",
+      "url": "https://stack-autopsy.linda1476.workers.dev/",
+      "title": "도입 전 3분 — 스택 부검 (StackAutopsy)",
+      "innerWidth": 375,
+      "scrollWidth": 375,
+      "overflowPx": 0,
+      "bodyFontSize": "16px",
+      "bodyColor": "rgb(20, 20, 19)",
+      "bodyBg": "rgb(247, 245, 240)",
+      "h1Text": "AI가 권한 개발 도구, 도입 전에 공식 원장으로 대조합니다.",
+      "hasLedgerTitle": "PostgreSQL"
+    },
+    {
+      "viewport": "mobile-320",
+      "url": "https://stack-autopsy.linda1476.workers.dev/",
+      "title": "도입 전 3분 — 스택 부검 (StackAutopsy)",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflowPx": 0,
+      "bodyFontSize": "16px",
+      "bodyColor": "rgb(20, 20, 19)",
+      "bodyBg": "rgb(247, 245, 240)",
+      "h1Text": "AI가 권한 개발 도구, 도입 전에 공식 원장으로 대조합니다.",
+      "hasLedgerTitle": "PostgreSQL"
+    }
+  ],
+  "interactive": {
+    "emptyErrVisible": true,
+    "pasteCheck": {
+      "hasMongo": true,
+      "showsFastify": true,
+      "showsDetectedGrafana": true
+    },
+    "stackCheck": {
+      "hasMongoInStack": true,
+      "overflowPx": 0
+    },
+    "findingsCheck": {
+      "title": "실측 기록 및 데이터 한계 | 스택 부검 (StackAutopsy)",
+      "overflowPx": 0
+    },
+    "toolCheck": {
+      "title": "Grafana 도입 전 부검 — 라이선스·EOL·OSV | 스택 부검 (StackAutopsy)",
+      "overflowPx": 0
+    },
+    "catCheck": {
+      "title": "데이터베이스 (software-development-databases) 도구 원장 비교 | 스택 부검 (StackAutopsy)",
+      "overflowPx": 0
+    },
+    "apiStatusOk": true,
+    "apiStatusCt": "application/json; charset=utf-8",
+    "apiStatusJson": {
+      "status": "ok",
+      "genrank": {
+        "sync_mode": "live_api",
+        "api_version": "2.13.1",
+        "edition_week_ko": "2026-52",
+        "edition_date_ko": "2026-12-20",
+        "stale_header": null,
+        "live_synced": true
+      },
+      "external_ledger": {
+        "synced_at": "2026-12-22T13:35:57.541Z",
+        "tool_count": 18
+      }
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

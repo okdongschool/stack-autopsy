@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { getAllCategories, loadGenRankSnapshot } from "@/lib/data";
-import { HeaderTitle, SideMenu } from "@/components/AppNav";
+import { HeaderTitle, MobileBottomNav, SideMenu } from "@/components/AppNav";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://stack-autopsy.linda1476.workers.dev";
@@ -19,7 +19,10 @@ export const metadata: Metadata = {
     template: "%s | 스택 부검 (StackAutopsy)",
   },
   description:
-    "AI가 권한 개발 도구를 도입·결재하기 직전, GenRank.com 지수와 endoflife.date·OSV.dev·GitHub 공식 원장으로 지원 주기·라이선스·취약점 권고를 교차 확인하고 팀 ADR 문서를 만듭니다.",
+    "AI가 권한 개발 도구를 도입·결재하기 직전, GenRank.com 지수와 endoflife.date·OSV.dev·GitHub 공식 원장으로 임박 EOL·라이선스 제약·언어별 추천 차이를 대조하고 팀 ADR·PR 체크리스트를 만듭니다.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "ko_KR",
@@ -27,14 +30,22 @@ export const metadata: Metadata = {
     title: "도입 전 3분 — 스택 부검 (StackAutopsy)",
     description:
       "AI가 권한 개발 도구를 도입하기 직전, 공식 원장으로 지원 주기·라이선스·취약점·언어별 추천 차이를 대조합니다.",
+    images: ["/opengraph-image"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "도입 전 3분 — 스택 부검 (StackAutopsy)",
+    description:
+      "GenRank.com 추천 순위와 endoflife.date·OSV.dev·GitHub 공식 원장의 사각지대를 도입 전에 대조합니다.",
+    images: ["/opengraph-image"],
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const snapshot = loadGenRankSnapshot();
   const isBootstrap = snapshot.sync_mode === "bootstrap_sample";
-
   const categories = getAllCategories().map((c) => ({ key: c.key, name_ko: c.name_ko }));
+  const firstCategoryKey = categories[0]?.key ?? "software-development-databases";
 
   return (
     <html lang="ko">
@@ -48,17 +59,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div className="app">
           <aside className="sidebar">
-            <Link href="/" className="brand-mark">
-              <span>스택 부검</span>
-              <span className="brand-sub">StackAutopsy</span>
-            </Link>
+            <div className="sidebar-top">
+              <Link href="/" className="brand-mark">
+                <span>스택 부검</span>
+                <span className="brand-sub">StackAutopsy</span>
+              </Link>
+              <span className="mobile-edition-pill mono">{snapshot.edition_week_ko} 주</span>
+            </div>
             <SideMenu categories={categories} />
           </aside>
 
           <div className="app-column">
             <header className="app-header">
               <HeaderTitle categories={categories} />
-              <span className="app-header-meta">측정 기준 {snapshot.edition_date_ko}</span>
+              <span className="app-header-meta">
+                측정 주 {snapshot.edition_week_ko} ({snapshot.edition_date_ko}) · 출처: GenRank.com
+              </span>
             </header>
 
             <main className="page-main">
@@ -71,7 +87,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </div>
                 ) : (
                   <div className="notice" role="status">
-                    <strong>실측 기준:</strong> GenRank {snapshot.edition_week_ko} 주 ({snapshot.edition_date_ko}, {snapshot.methodology_version}) · 외부 공개 원장 동기화 완료
+                    <strong>실측 기준:</strong>{" "}
+                    <a href="https://www.genrank.com/ko-kr" rel="noopener noreferrer">
+                      GenRank.com
+                    </a>{" "}
+                    <span className="mono">{snapshot.edition_week_ko}</span> 주 ({snapshot.edition_date_ko}, v{snapshot.methodology_version}) · 외부 공개 원장 동기화 완료
                     {snapshot.stale_header ? ` · 캐시 응답 시각: ${snapshot.stale_header}` : ""}
                   </div>
                 )}
@@ -83,22 +103,31 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="shell footer-grid">
                 <div>
                   <div>
-                    <strong>출처: GenRank.com</strong> (<a href="https://www.genrank.com/ko-kr" rel="noopener noreferrer">genrank.com/ko-kr</a>) · endoflife.date · OSV.dev · GitHub REST API
+                    <strong>출처: GenRank.com</strong> (
+                    <a href="https://www.genrank.com/ko-kr" rel="noopener noreferrer">
+                      genrank.com/ko-kr
+                    </a>
+                    ) · endoflife.date · OSV.dev · GitHub REST API
                   </div>
                   <div>
                     AI 추천 순위는 제품의 품질·보안·판매 순위가 아니며, 모든 판정은 연결된 1차 원문 기준으로 직접 확인해야 합니다.
                   </div>
                 </div>
                 <div className="footer-links">
-                  <Link href="/findings">데이터 한계·실측</Link>
-                  <Link href="/stack">스택 바구니</Link>
-                  <a href="https://www.genrank.com/data/api" rel="noopener noreferrer">API 문서</a>
-                  <a href="https://www.genrank.com/methodology?hl=ko" rel="noopener noreferrer">방법론</a>
+                  <Link href="/findings">사각지대 실측</Link>
+                  <Link href="/stack">내 스택 워치</Link>
+                  <a href="https://www.genrank.com/data/api" rel="noopener noreferrer">
+                    API 문서
+                  </a>
+                  <a href="https://www.genrank.com/methodology?hl=ko" rel="noopener noreferrer">
+                    방법론
+                  </a>
                 </div>
               </div>
             </footer>
           </div>
         </div>
+        <MobileBottomNav firstCategoryKey={firstCategoryKey} />
       </body>
     </html>
   );

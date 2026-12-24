@@ -2,5 +2,13 @@
   Content-Type: image/png
   Cache-Control: public, max-age=86400
 
+/*/opengraph-image
+  Content-Type: image/png
+  Cache-Control: public, max-age=86400
+
+/*/*/opengraph-image
+  Content-Type: image/png
+  Cache-Control: public, max-age=86400
+
 /api/status
   Content-Type: application/json; charset=utf-8

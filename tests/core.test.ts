@@ -3,8 +3,10 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { GenRankClient, GenRankClientError } from "@/lib/genrank-client";
 import {
+  buildBlindspotReport,
   buildToolAutopsy,
   extractToolsFromText,
+  generateIcsCalendar,
   generateStackAuditMarkdown,
 } from "@/lib/autopsy-engine";
 import { loadExternalLedger, loadGenRankSnapshot } from "@/lib/data";
@@ -235,6 +237,44 @@ describe("Autopsy Engine & Bootstrap Quarantine", () => {
     expect(md).toContain("STACK-AUDIT");
     expect(md).toContain("PostgreSQL");
     expect(md).toContain("Grafana");
+  });
+
+  it("extracts tools from package.json and docker-compose.yml manifests", () => {
+    const pkg = JSON.stringify({
+      dependencies: { mongoose: "^8.0.0", ioredis: "^5.0.0", "@sentry/nextjs": "^8.0.0", fastify: "^5.0.0" },
+    });
+    const res = extractToolsFromText(pkg, snapshot.tools);
+    expect(res.detectedFormat).toBe("package_json");
+    expect(res.matchedSlugs).toContain("mongodb");
+    expect(res.matchedSlugs).toContain("redis");
+    expect(res.matchedSlugs).toContain("sentry");
+    expect(res.unrecognizedCandidates).toContain("fastify");
+
+    const compose = "services:\n  db:\n    image: postgres:16\n  metrics:\n    image: grafana/grafana:latest\n";
+    const resCompose = extractToolsFromText(compose, snapshot.tools);
+    expect(resCompose.detectedFormat).toBe("docker_compose");
+    expect(resCompose.matchedSlugs).toContain("postgresql");
+    expect(resCompose.matchedSlugs).toContain("grafana");
+  });
+
+  it("builds evidence-backed blindspot report, safe-swap recommendations, PR checklists, and .ics calendar", () => {
+    const all = Object.keys(snapshot.tools).map((s) => buildToolAutopsy(s, snapshot, ledger)!);
+    const report = buildBlindspotReport(all);
+    expect(report.top5_with_warnings_count).toBeGreaterThan(0);
+    expect(report.imminent_eol_tools.some((t) => t.slug === "grafana")).toBe(true);
+    expect(report.divergence_tools.some((t) => t.slug === "mongodb")).toBe(true);
+    expect(report.top_contradictions.length).toBeGreaterThanOrEqual(4);
+
+    const mongo = buildToolAutopsy("mongodb", snapshot, ledger)!;
+    expect(mongo.recommended_swap).not.toBeNull();
+    expect(mongo.recommended_swap!.warnings_saved).toBeGreaterThan(0);
+    expect(mongo.pr_comment_markdown).toContain("스택 부검 PR 체크리스트");
+    expect(mongo.pr_comment_markdown).toContain("GenRank.com");
+
+    const ics = generateIcsCalendar([mongo, buildToolAutopsy("grafana", snapshot, ledger)!]);
+    expect(ics).toContain("BEGIN:VCALENDAR");
+    expect(ics).toContain("BEGIN:VEVENT");
+    expect(ics).toContain("Grafana");
   });
 });
 

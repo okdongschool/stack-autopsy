@@ -1,27 +1,31 @@
 /**
  * src/lib/autopsy-engine.ts
- * Deterministic verdict engine grounded strictly in observed data.
- * Incorporates Phase B Adversarial Review mitigations:
- * - Zero over-claiming: "언어별 추천 차이(ko 주간 / en·ja 월간)" (NOT causal "국가별 AI 시차")
+ * Deterministic verdict & blindspot discovery engine grounded strictly in observed data.
+ * - Zero over-claiming: "언어별 추천 차이(ko 주간 / en·ja 월간)"
  * - Honest omission labeling: "관련 표현 미검출(질문 원문·표본 수·키워드 기준)"
  * - Clear separation of OSV total historical advisories vs version-specific risk & not_mapped vs fetch_error
- * - Bootstrap quarantine: when sync_mode === "bootstrap_sample", exported ADR strips GenRank ranks and flags sample mode clearly!
- * - Strict license transparency: displays official SPDX/source-available note when GitHub API returns NOASSERTION
- * - Strict editorial copy discipline (zero vague marketing fillers)
+ * - Bootstrap quarantine: when sync_mode === "bootstrap_sample", exported ADR strips GenRank ranks
+ * - Strict license transparency: resolves GitHub NOASSERTION with verified official LICENSE note
+ * - Deterministic blindspot scoring, safe-swap recommendations, PR review checklist, and .ics EOL reminders
  */
 
 import type {
   AutopsyAxis,
+  BlindspotContradiction,
+  BlindspotReport,
   ExternalLedgerFile,
   ExternalToolLedger,
   GenRankCategoryEntry,
   GenRankSnapshotFile,
   GenRankToolEntry,
+  LicenseRiskTier,
+  RecommendedSwap,
   ToolAutopsy,
 } from "./types";
 import { extractToolsFromText as extractToolsFromList } from "./tool-extract";
 
 const CLIENT_SDK_OSV_SLUGS = new Set(["redis", "mongodb", "supabase", "datadog", "sentry"]);
+const SITE_URL = "https://stack-autopsy.linda1476.workers.dev";
 
 function isFetchFailure(status: string | undefined): boolean {
   return status === "http_error" || status === "fetch_error" || status === "empty";
@@ -40,6 +44,29 @@ function formatOsvShort(slug: string, ledger: ExternalToolLedger): string {
   }
   if (ledger.osv.status === "not_mapped") return "해당 없음";
   return `조회 실패(${ledger.osv.status})`;
+}
+
+export function computeDaysUntil(dateIso: string | null | undefined, refDateMs = Date.now()): number | null {
+  if (!dateIso || !/^\d{4}-\d{2}-\d{2}/.test(dateIso)) return null;
+  const target = Date.parse(dateIso);
+  if (Number.isNaN(target)) return null;
+  return Math.floor((target - refDateMs) / 86_400_000);
+}
+
+export function classifyLicenseRiskTier(
+  tool: GenRankToolEntry,
+  ledger: ExternalToolLedger
+): LicenseRiskTier {
+  const ghLic = ledger.github.license ?? "";
+  if (ledger.github.status === "not_oss") return "proprietary";
+  if (
+    ghLic === "AGPL-3.0" ||
+    /SSPL|BSL|BUSL|FSL|AGPL|GPL-2\.0|이중|전환/.test(tool.official_license_note) ||
+    /BUSL|BSL|SSPL|FSL|GPL/i.test(ghLic)
+  ) {
+    return "copyleft_or_source_available";
+  }
+  return "permissive";
 }
 
 export const RISK_COPY_MAP = {
@@ -119,7 +146,7 @@ export function buildLanguageDiffAxis(tool: GenRankToolEntry, isBootstrap: boole
     status_label: statusLabel,
     headline,
     details: [
-      `한국어(ko, 주간 ${tool.ranks.ko.week_start}): ${ko !== null ? `${ko}위` : "미포함"}`,
+      `한국어(ko, 주간 ${tool.ranks.ko.week_start}): ${ko !== null ? `${ko}위` : "미포함"}${tool.ranks.ko.previous_rank !== null && ko !== null ? ` (전주 ${tool.ranks.ko.previous_rank}위)` : ""}`,
       `북미(en, 월간 ${tool.ranks.en.week_start}): ${en !== null ? `${en}위` : "미포함"}`,
       `일본(ja, 월간 ${tool.ranks.ja.week_start}): ${ja !== null ? `${ja}위` : "미포함"}`,
       "※ 측정 주기(주간 vs 월간)와 질문 풀이 다르므로 시간적 선후관계로 단정하지 않습니다.",
@@ -192,13 +219,14 @@ export function buildRiskMentionsAxis(
 export function buildExternalLedgerAxis(
   tool: GenRankToolEntry,
   ledger: ExternalToolLedger
-): { axis: AutopsyAxis; warnings: string[]; foldedOk: string[] } {
+): { axis: AutopsyAxis; warnings: string[]; foldedOk: string[]; eolDaysLeft: number | null } {
   const warnings: string[] = [];
   const foldedOk: string[] = [];
   const details: string[] = [];
   let hasFetchError = false;
+  let eolDaysLeft: number | null = null;
 
-  // 1. License transparency (resolving NOASSERTION and separating fetch failures!)
+  // 1. License transparency
   const ghLic = ledger.github.license;
   const ghFailed = isFetchFailure(ledger.github.status);
   if (ghFailed) hasFetchError = true;
@@ -231,11 +259,11 @@ export function buildExternalLedgerAxis(
     if ((ledger.eol.active_cycle_count ?? 0) === 0) {
       warnings.push(`지원 종료 주의(EOL): endoflife.date 기준 활성 지원 주기가 0개입니다.`);
     } else if (ledger.eol.nearest_active_eol_date) {
-      const daysLeft = Math.floor((Date.parse(ledger.eol.nearest_active_eol_date) - Date.now()) / 86_400_000);
-      if (daysLeft < 0) {
+      eolDaysLeft = computeDaysUntil(ledger.eol.nearest_active_eol_date);
+      if (eolDaysLeft !== null && eolDaysLeft < 0) {
         warnings.push(`지원 종료 경과(EOL): 주기 종료일 ${ledger.eol.nearest_active_eol_date}이 경과했습니다. 최신 동기화가 필요합니다.`);
-      } else if (daysLeft <= 120) {
-        warnings.push(`임박한 지원 종료(EOL): 가장 가까운 활성 주기 종료일 ${ledger.eol.nearest_active_eol_date} (D-${daysLeft})`);
+      } else if (eolDaysLeft !== null && eolDaysLeft <= 120) {
+        warnings.push(`임박한 지원 종료(EOL): 가장 가까운 활성 주기 종료일 ${ledger.eol.nearest_active_eol_date} (D-${eolDaysLeft})`);
       } else {
         foldedOk.push(`활성 지원 주기 ${ledger.eol.active_cycle_count}개 확인됨 (최신 ${ledger.eol.latest_cycle})`);
       }
@@ -269,7 +297,7 @@ export function buildExternalLedgerAxis(
     details.push(`GitHub 저장소: 조회 실패 (${ledger.github.status})`);
   }
 
-  // 4. OSV.dev advisories (strictly framed as version-unspecified historical count + server vs SDK scope!)
+  // 4. OSV.dev advisories
   if (ledger.osv.status === "ok") {
     const scopeNote = CLIENT_SDK_OSV_SLUGS.has(tool.slug)
       ? "서버 본체가 아닌 클라이언트/SDK 패키지 기준, "
@@ -320,6 +348,7 @@ export function buildExternalLedgerAxis(
     },
     warnings,
     foldedOk,
+    eolDaysLeft,
   };
 }
 
@@ -347,6 +376,48 @@ export function buildDocsReadinessAxis(ledger: ExternalToolLedger): AutopsyAxis 
     source_label: `공식 문서 점검 (${docs.checked_at ?? "최신"})`,
     source_url: docs.origin ?? null,
   };
+}
+
+export function computeBlindspotScore(params: {
+  koRank: number | null;
+  enRank: number | null;
+  jaRank: number | null;
+  warningsCount: number;
+  eolDaysLeft: number | null;
+  licenseTier: LicenseRiskTier;
+  missingRisksCount: number;
+  rankSpread: number | null;
+  isBootstrap: boolean;
+}): number {
+  let score = 0;
+  // Base ledger risks
+  if (params.licenseTier === "copyleft_or_source_available") score += 28;
+  else if (params.licenseTier === "proprietary") score += 24;
+
+  if (params.eolDaysLeft !== null) {
+    if (params.eolDaysLeft <= 30) score += 26;
+    else if (params.eolDaysLeft <= 90) score += 18;
+    else if (params.eolDaysLeft <= 120) score += 10;
+  }
+
+  // AI omission gap
+  score += Math.min(24, params.missingRisksCount * 7);
+
+  // Language rank divergence
+  if (!params.isBootstrap && params.rankSpread !== null) {
+    if (params.rankSpread >= 15) score += 14;
+    else if (params.rankSpread >= 8) score += 10;
+    else if (params.rankSpread >= 4) score += 5;
+  }
+
+  // High AI recommendation amplifies blindspot impact when warnings exist
+  const bestRank = [params.koRank, params.enRank, params.jaRank].filter((v): v is number => v !== null);
+  const minRank = bestRank.length > 0 ? Math.min(...bestRank) : null;
+  if (!params.isBootstrap && minRank !== null && minRank <= 5 && (params.warningsCount > 0 || params.missingRisksCount >= 2)) {
+    score += 12;
+  }
+
+  return Math.max(0, Math.min(100, score));
 }
 
 export function generateAdrMarkdown(
@@ -404,6 +475,37 @@ ${ledger.eol.source_url ? `- endoflife.date: ${ledger.eol.source_url}\n` : ""}${
 `;
 }
 
+export function generatePrCommentMarkdown(
+  tool: GenRankToolEntry,
+  category: GenRankCategoryEntry,
+  ledger: ExternalToolLedger,
+  warnings: string[],
+  missingRisks: Array<{ key: string; label: string }>,
+  editionWeek: string
+): string {
+  const rankLine = `ko ${tool.ranks.ko.rank ?? "미포함"}위 / en ${tool.ranks.en.rank ?? "미포함"}위 / ja ${tool.ranks.ja.rank ?? "미포함"}위`;
+  const checks = [
+    ...warnings.map((w) => `- [ ] ${w}`),
+    ...(missingRisks.length > 0
+      ? [`- [ ] AI 답변 미검출 항목 직접 확인: ${missingRisks.map((m) => m.label).join(", ")}`]
+      : []),
+    `- [ ] 도입 버전 기준 공식 과금 한도 확인 (${tool.official_pricing_url})`,
+  ];
+  return `### [스택 부검 PR 체크리스트] ${tool.name} (${category.name_ko})
+
+| 항목 | 실측 결과 |
+|---|---|
+| GenRank (${editionWeek}) | ${rankLine} ([카테고리](${category.category_url_ko})) |
+| 라이선스 | ${tool.official_license_note} ([원문](${tool.official_license_url})) |
+| 지원 주기(EOL) | ${ledger.eol.status === "ok" ? `최신 ${ledger.eol.latest_cycle} / 최근접 EOL ${ledger.eol.nearest_active_eol_date ?? "-"}` : formatEolShort(ledger)} |
+| OSV 누적(참고) | ${formatOsvShort(tool.slug, ledger)} |
+
+#### 머지 전 확인 항목
+${checks.join("\n")}
+
+> 부검 상세: ${SITE_URL}/tools/${tool.slug} · 출처: GenRank.com`;
+}
+
 export function generateCounterPrompt(
   tool: GenRankToolEntry,
   ledger: ExternalToolLedger,
@@ -422,6 +524,53 @@ export function generateCounterPrompt(
 (참고: StackAutopsy 외부 원장 실측일 ${ledger.docs.checked_at ?? "최신"} / 출처: GenRank.com)`;
 }
 
+function findRecommendedSwap(
+  tool: GenRankToolEntry,
+  currentWarningsCount: number,
+  category: GenRankCategoryEntry,
+  snapshot: GenRankSnapshotFile,
+  ledgerFile: ExternalLedgerFile,
+  isBootstrap: boolean
+): RecommendedSwap | null {
+  if (currentWarningsCount === 0) return null;
+
+  const candidates = category.tool_slugs
+    .filter((s) => s !== tool.slug)
+    .map((s) => {
+      const t = snapshot.tools[s];
+      const l = ledgerFile.tools[s];
+      if (!t || !l) return null;
+      const { warnings } = buildExternalLedgerAxis(t, l);
+      const tier = classifyLicenseRiskTier(t, l);
+      return { tool: t, ledger: l, warningsCount: warnings.length, tier };
+    })
+    .filter((x): x is NonNullable<typeof x> => Boolean(x))
+    .filter((x) => x.warningsCount < currentWarningsCount)
+    .sort((a, b) => {
+      if (a.warningsCount !== b.warningsCount) return a.warningsCount - b.warningsCount;
+      if (a.tier === "permissive" && b.tier !== "permissive") return -1;
+      if (b.tier === "permissive" && a.tier !== "permissive") return 1;
+      return (a.tool.ranks.ko.rank ?? 99) - (b.tool.ranks.ko.rank ?? 99);
+    });
+
+  const best = candidates[0];
+  if (!best) return null;
+
+  const lic = best.ledger.github.license && best.ledger.github.license !== "NOASSERTION"
+    ? best.ledger.github.license
+    : best.tool.official_license_note.split("(")[0].trim();
+
+  return {
+    slug: best.tool.slug,
+    name: best.tool.name,
+    ko_rank: isBootstrap ? null : best.tool.ranks.ko.rank,
+    license_label: lic,
+    warnings_count: best.warningsCount,
+    warnings_saved: currentWarningsCount - best.warningsCount,
+    reason: `같은 카테고리 내 경고 ${currentWarningsCount}건 → ${best.warningsCount}건 감소 (${lic})`,
+  };
+}
+
 export function buildToolAutopsy(
   slug: string,
   snapshot: GenRankSnapshotFile,
@@ -436,8 +585,43 @@ export function buildToolAutopsy(
   const isBootstrap = snapshot.sync_mode === "bootstrap_sample";
   const langAxis = buildLanguageDiffAxis(tool, isBootstrap);
   const riskAxis = buildRiskMentionsAxis(tool, category, isBootstrap);
-  const { axis: extAxis, warnings, foldedOk } = buildExternalLedgerAxis(tool, ledger);
+  const { axis: extAxis, warnings, foldedOk, eolDaysLeft } = buildExternalLedgerAxis(tool, ledger);
   const docsAxis = buildDocsReadinessAxis(ledger);
+
+  const licenseTier = classifyLicenseRiskTier(tool, ledger);
+  const missingRisks = isBootstrap
+    ? []
+    : tool.risk_signals
+        .filter((s) => s.mentioned_count === 0)
+        .map((s) => ({ key: s.key, label: s.label }));
+
+  const validRanks = [tool.ranks.ko.rank, tool.ranks.en.rank, tool.ranks.ja.rank].filter(
+    (v): v is number => v !== null
+  );
+  const rankSpread = !isBootstrap && validRanks.length >= 2
+    ? Math.max(...validRanks) - Math.min(...validRanks)
+    : null;
+
+  const blindspotScore = computeBlindspotScore({
+    koRank: tool.ranks.ko.rank,
+    enRank: tool.ranks.en.rank,
+    jaRank: tool.ranks.ja.rank,
+    warningsCount: warnings.length,
+    eolDaysLeft,
+    licenseTier,
+    missingRisksCount: missingRisks.length,
+    rankSpread,
+    isBootstrap,
+  });
+
+  const recommendedSwap = findRecommendedSwap(
+    tool,
+    warnings.length,
+    category,
+    snapshot,
+    ledgerFile,
+    isBootstrap
+  );
 
   const safeAlternatives = tool.co_mentions
     .map((altSlug) => {
@@ -476,8 +660,195 @@ export function buildToolAutopsy(
     folded_ok_items: foldedOk,
     safe_alternatives: safeAlternatives,
     adr_markdown: generateAdrMarkdown(tool, category, ledger, isBootstrap, warnings),
+    pr_comment_markdown: generatePrCommentMarkdown(
+      tool,
+      category,
+      ledger,
+      warnings,
+      missingRisks,
+      snapshot.edition_week_ko
+    ),
     counter_prompt: generateCounterPrompt(tool, ledger, warnings),
+    blindspot_score: blindspotScore,
+    eol_days_left: eolDaysLeft,
+    license_risk_tier: licenseTier,
+    missing_risk_keys: missingRisks,
+    rank_spread: rankSpread,
+    recommended_swap: recommendedSwap,
   };
+}
+
+/**
+ * Derive cross-tool discoveries grounded strictly in the live GenRank + external ledger snapshot.
+ */
+export function buildBlindspotReport(autopsies: ToolAutopsy[]): BlindspotReport {
+  const editionWeek = autopsies[0]?.edition_week_ko ?? "-";
+  const editionDate = autopsies[0]?.edition_date_ko ?? "-";
+
+  const top5 = autopsies.filter((a) => {
+    const r = [a.tool.ranks.ko.rank, a.tool.ranks.en.rank, a.tool.ranks.ja.rank].filter(
+      (v): v is number => v !== null
+    );
+    return r.some((v) => v <= 5);
+  });
+  const top5WithWarnings = top5.filter((a) => a.key_warnings.length > 0);
+
+  const imminentEol = autopsies
+    .filter((a) => a.eol_days_left !== null && a.eol_days_left <= 120 && a.ledger.eol.nearest_active_eol_date)
+    .sort((a, b) => (a.eol_days_left ?? 999) - (b.eol_days_left ?? 999))
+    .map((a) => ({
+      slug: a.tool.slug,
+      name: a.tool.name,
+      eol_date: a.ledger.eol.nearest_active_eol_date!,
+      days_left: a.eol_days_left!,
+      ko_rank: a.tool.ranks.ko.rank,
+      en_rank: a.tool.ranks.en.rank,
+      category_url_ko: a.category.category_url_ko,
+      eol_source_url: a.ledger.eol.source_url,
+    }));
+
+  const licenseTraps = autopsies
+    .filter((a) => a.license_risk_tier !== "permissive")
+    .sort((a, b) => (a.tool.ranks.ko.rank ?? 99) - (b.tool.ranks.ko.rank ?? 99))
+    .map((a) => ({
+      slug: a.tool.slug,
+      name: a.tool.name,
+      ko_rank: a.tool.ranks.ko.rank,
+      en_rank: a.tool.ranks.en.rank,
+      spdx_raw: a.ledger.github.license ?? null,
+      official_license_note: a.tool.official_license_note,
+      category_url_ko: a.category.category_url_ko,
+      genrank_entity_url: a.tool.genrank_entity_url,
+    }));
+
+  const divergence = autopsies
+    .filter((a) => a.rank_spread !== null && a.rank_spread >= 6)
+    .sort((a, b) => (b.rank_spread ?? 0) - (a.rank_spread ?? 0))
+    .map((a) => ({
+      slug: a.tool.slug,
+      name: a.tool.name,
+      ko_rank: a.tool.ranks.ko.rank,
+      en_rank: a.tool.ranks.en.rank,
+      ja_rank: a.tool.ranks.ja.rank,
+      spread: a.rank_spread!,
+      category_url_ko: a.category.category_url_ko,
+      category_url_en: a.category.category_url_en,
+      category_url_ja: a.category.category_url_ja,
+      genrank_entity_url: a.tool.genrank_entity_url,
+    }));
+
+  const topContradictions: BlindspotContradiction[] = [...autopsies]
+    .sort((a, b) => b.blindspot_score - a.blindspot_score)
+    .slice(0, 6)
+    .map((a) => {
+      const facts: string[] = [];
+      if (a.eol_days_left !== null && a.eol_days_left <= 120) {
+        facts.push(`EOL D-${a.eol_days_left} (${a.ledger.eol.nearest_active_eol_date})`);
+      }
+      if (a.license_risk_tier === "copyleft_or_source_available") {
+        facts.push(a.tool.official_license_note.split("(")[0].trim());
+      } else if (a.license_risk_tier === "proprietary") {
+        facts.push("비공개 상용/공개 저장소 없음");
+      }
+      if (a.missing_risk_keys.length > 0) {
+        facts.push(`AI 답변 미검출 ${a.missing_risk_keys.length}/5`);
+      }
+      if (a.rank_spread !== null && a.rank_spread >= 8) {
+        facts.push(`언어별 최대 ${a.rank_spread}계단 편차`);
+      }
+      return {
+        slug: a.tool.slug,
+        name: a.tool.name,
+        category_name_ko: a.category.name_ko,
+        category_url_ko: a.category.category_url_ko,
+        genrank_entity_url: a.tool.genrank_entity_url,
+        question_url_ko: a.category.question_url_ko,
+        ko_rank: a.tool.ranks.ko.rank,
+        en_rank: a.tool.ranks.en.rank,
+        ja_rank: a.tool.ranks.ja.rank,
+        blindspot_score: a.blindspot_score,
+        eol_days_left: a.eol_days_left,
+        eol_date: a.ledger.eol.nearest_active_eol_date ?? null,
+        osv_total: a.ledger.osv.status === "ok" ? (a.ledger.osv.total_advisories ?? 0) : null,
+        license_note: a.tool.official_license_note,
+        warnings: a.key_warnings,
+        missing_risk_labels: a.missing_risk_keys.map((m) => m.label),
+        summary_fact: facts.join(" · ") || "원장 점검 참고",
+      };
+    });
+
+  const zeroMentionLockin = autopsies.filter((a) =>
+    a.missing_risk_keys.some((m) => m.key === "lockin")
+  ).length;
+  const zeroMentionPricing = autopsies.filter((a) =>
+    a.missing_risk_keys.some((m) => m.key === "pricing")
+  ).length;
+
+  return {
+    edition_week_ko: editionWeek,
+    edition_date_ko: editionDate,
+    total_tools: autopsies.length,
+    top5_tool_count: top5.length,
+    top5_with_warnings_count: top5WithWarnings.length,
+    imminent_eol_tools: imminentEol,
+    license_trap_tools: licenseTraps,
+    divergence_tools: divergence,
+    top_contradictions: topContradictions,
+    zero_mention_lockin_count: zeroMentionLockin,
+    zero_mention_pricing_count: zeroMentionPricing,
+  };
+}
+
+/**
+ * Generate an RFC 5545 .ics calendar reminder for EOL / quarterly stack re-audit.
+ * Gives teams a concrete reason to return to StackAutopsy before EOL deadlines.
+ */
+export function generateIcsCalendar(autopsies: ToolAutopsy[]): string {
+  const nowStamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const events: string[] = [];
+
+  for (const a of autopsies) {
+    let targetDate = a.ledger.eol.nearest_active_eol_date;
+    let summary = `[스택 부검] ${a.tool.name} 지원 종료(EOL) 전 재점검`;
+    let desc = `${a.tool.name} 활성 지원 주기 종료일(${targetDate}) 전 업그레이드·대안 검토\\n상세 부검: ${SITE_URL}/tools/${a.tool.slug}\\n출처: GenRank.com / endoflife.date`;
+
+    if (targetDate && /^\d{4}-\d{2}-\d{2}$/.test(targetDate)) {
+      // Schedule reminder 14 days before EOL (or tomorrow if already < 14 days)
+      const eolMs = Date.parse(targetDate);
+      const reminderMs = Math.max(Date.now() + 86_400_000, eolMs - 14 * 86_400_000);
+      targetDate = new Date(reminderMs).toISOString().slice(0, 10);
+    } else {
+      // 90-day quarterly review
+      const reviewMs = Date.now() + 90 * 86_400_000;
+      targetDate = new Date(reviewMs).toISOString().slice(0, 10);
+      summary = `[스택 부검] ${a.tool.name} 분기 원장·라이선스 재검토`;
+      desc = `${a.tool.name} 라이선스·과금·GenRank 순위 분기 재검토\\n상세 부검: ${SITE_URL}/tools/${a.tool.slug}\\n출처: GenRank.com`;
+    }
+
+    const dt = targetDate.replace(/-/g, "");
+    events.push(
+      [
+        "BEGIN:VEVENT",
+        `UID:stack-autopsy-${a.tool.slug}-${dt}@stack-autopsy`,
+        `DTSTAMP:${nowStamp}`,
+        `DTSTART;VALUE=DATE:${dt}`,
+        `SUMMARY:${summary}`,
+        `DESCRIPTION:${desc}`,
+        `URL:${SITE_URL}/tools/${a.tool.slug}`,
+        "END:VEVENT",
+      ].join("\r\n")
+    );
+  }
+
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//StackAutopsy//Pre-Adoption Stack Audit//KO",
+    "CALSCALE:GREGORIAN",
+    ...events,
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
 }
 
 /**
@@ -487,7 +858,11 @@ export function buildToolAutopsy(
 export function extractToolsFromText(
   rawText: string,
   toolsMap: Record<string, GenRankToolEntry>
-): { matchedSlugs: string[]; unrecognizedCandidates: string[] } {
+): {
+  matchedSlugs: string[];
+  unrecognizedCandidates: string[];
+  detectedFormat: "package_json" | "docker_compose" | "free_text";
+} {
   return extractToolsFromList(rawText, Object.values(toolsMap));
 }
 

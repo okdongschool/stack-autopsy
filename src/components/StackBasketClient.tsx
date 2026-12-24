@@ -3,8 +3,8 @@
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import type { ToolAutopsy } from "@/lib/types";
-
-const BASKET_KEY = "stack-autopsy-basket-v1";
+import { readBasket, subscribeBasket, writeBasket } from "@/lib/basket-storage";
+import { generateIcsCalendar, generateStackAuditMarkdown } from "@/lib/autopsy-engine";
 
 export function StackBasketClient({ autopsies }: { autopsies: ToolAutopsy[] }) {
   const [selected, setSelected] = useState<string[]>([]);
@@ -12,15 +12,9 @@ export function StackBasketClient({ autopsies }: { autopsies: ToolAutopsy[] }) {
   const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(BASKET_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      setSelected(Array.isArray(parsed) ? parsed : []);
-    } catch {
-      setSelected([]);
-    } finally {
-      setHydrated(true);
-    }
+    setSelected(readBasket());
+    setHydrated(true);
+    return subscribeBasket((list) => setSelected(list));
   }, []);
 
   const bySlug = useMemo(() => {
@@ -29,70 +23,67 @@ export function StackBasketClient({ autopsies }: { autopsies: ToolAutopsy[] }) {
     return m;
   }, [autopsies]);
 
-  const items = selected.map((s) => bySlug[s]).filter(Boolean);
+  const items = selected.map((s) => bySlug[s]).filter((x): x is ToolAutopsy => Boolean(x));
 
   function save(next: string[]) {
-    setSelected(next);
-    try {
-      window.localStorage.setItem(BASKET_KEY, JSON.stringify(next));
-    } catch {
-      // ignore storage errors
-    }
+    const updated = writeBasket(next);
+    setSelected(updated);
   }
 
-  function buildAuditMarkdown() {
-    const today = new Date().toISOString().slice(0, 10);
-    const anyBoot = items.some((a) => a.is_bootstrap);
-    const rows = items.map((a) => {
-      const lic = a.ledger.github.license ?? "비공개/상용";
-      const eol = a.ledger.eol.status === "ok" ? `최신 ${a.ledger.eol.latest_cycle}` : a.ledger.eol.status === "not_tracked" ? "해당 없음" : `조회 실패(${a.ledger.eol.status})`;
-      const osv = a.ledger.osv.status === "ok" ? `${a.ledger.osv.total_advisories}건(참고)` : a.ledger.osv.status === "not_mapped" ? "해당 없음" : `조회 실패(${a.ledger.osv.status})`;
-      return `| ${a.tool.name} | ${a.category.name_ko} | ${lic} | ${eol} | ${osv} | ${a.key_warnings.length}건 |`;
-    });
-    return `# 프로젝트 기술 스택 도입 전 점검표 (STACK-AUDIT)\n\n- 생성일: ${today}\n- 포함 도구: ${items.length}개\n- GenRank 상태: ${anyBoot ? "연동 전 예시 상태(순위 미포함)" : "실측"}\n\n| 도구 | 카테고리 | GitHub SPDX | 지원 주기 | OSV 누적 | 경고 |\n|---|---|---|---|---|---:|\n${rows.join("\n")}\n\n${items.map((a) => `## ${a.tool.name}\n- 라이선스: ${a.tool.official_license_note}\n- 경고: ${a.key_warnings.length > 0 ? a.key_warnings.join(" / ") : "특이 경고 없음"}\n- 과금: ${a.tool.official_pricing_url}\n- GenRank: ${a.category.category_url_ko}`).join("\n\n")}\n\n출처: GenRank.com · endoflife.date · OSV.dev · GitHub REST API\n`;
-  }
-
-  function downloadMarkdown() {
-    const md = buildAuditMarkdown();
-    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  function downloadFile(content: string, filename: string, mime: string, msg: string) {
+    const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "STACK-AUDIT.md";
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    setFeedback("STACK-AUDIT.md 파일을 내려받았습니다.");
+    setFeedback(msg);
   }
 
   async function copyMarkdown() {
     try {
-      await navigator.clipboard.writeText(buildAuditMarkdown());
+      await navigator.clipboard.writeText(generateStackAuditMarkdown(items));
       setFeedback("STACK-AUDIT.md 마크다운을 클립보드에 복사했습니다.");
     } catch {
-      setFeedback("복사가 차단되어 파일 내려받기를 이용하세요.");
+      setFeedback("자동 복사가 차단되어 파일 내려받기를 이용하세요.");
+    }
+  }
+
+  async function copyShareLink() {
+    const url = `${window.location.origin}/?stack=${items.map((i) => i.tool.slug).join(",")}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setFeedback("스택 조합 공유 주소를 복사했습니다.");
+    } catch {
+      setFeedback(`공유 주소: ${url}`);
     }
   }
 
   if (!hydrated) {
-    return (
-      <p className="text-muted">
-        브라우저에 저장된 스택 바구니를 확인하고 있습니다.
-      </p>
-    );
+    return <p className="text-muted">브라우저에 저장된 스택 워치를 확인하고 있습니다.</p>;
   }
 
   if (items.length === 0) {
     return (
-      <section className="paste-panel">
-        <p style={{ margin: "0 0 10px" }}>
-          아직 담긴 도구가 없습니다. <Link href="/">부검실</Link>에서 도구를 담거나 아래 빠른 조합으로 바로 시작하세요.
-        </p>
-        <div className="action-bar">
+      <section className="state-banner state-empty" role="status">
+        <div>
+          <strong>아직 담긴 도구가 없습니다.</strong>{" "}
+          <Link href="/">부검실</Link>에서 도구를 담거나 아래 실전 조합을 불러와 주간 변동과 EOL 일정을 추적하세요.
+        </div>
+        <div className="state-actions">
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary btn-sm"
+            onClick={() => save(["terraform", "grafana", "mongodb", "redis", "cursor"])}
+          >
+            AI 추천 SaaS 5종 담기
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
             onClick={() => save(["postgresql", "redis", "docker", "grafana", "sentry"])}
           >
             기본 백엔드 5종 담기
@@ -102,20 +93,82 @@ export function StackBasketClient({ autopsies }: { autopsies: ToolAutopsy[] }) {
     );
   }
 
+  const totalWarnings = items.reduce((sum, a) => sum + a.key_warnings.length, 0);
+  const urgentEols = items
+    .filter((a) => a.eol_days_left !== null && a.eol_days_left <= 90)
+    .sort((a, b) => (a.eol_days_left ?? 999) - (b.eol_days_left ?? 999));
+
   return (
     <div>
+      <div className="sim-metrics" style={{ marginBottom: 16 }}>
+        <div className="sim-metric-box">
+          <span className="text-xs text-muted">추적 중인 도구</span>
+          <strong className="mono">{items.length}개</strong>
+        </div>
+        <div className="sim-metric-box">
+          <span className="text-xs text-muted">원장 경고 합계</span>
+          <strong className={totalWarnings > 0 ? "mono metric-risk" : "mono metric-ok"}>
+            {totalWarnings}건
+          </strong>
+        </div>
+        <div className="sim-metric-box">
+          <span className="text-xs text-muted">90일 내 EOL 임박</span>
+          <strong className={urgentEols.length > 0 ? "mono metric-risk" : "mono metric-ok"}>
+            {urgentEols.length > 0
+              ? urgentEols.map((a) => `${a.tool.name} D-${a.eol_days_left}`).join(", ")
+              : "없음"}
+          </strong>
+        </div>
+        <div className="sim-metric-box">
+          <span className="text-xs text-muted">기준 측정 주</span>
+          <strong className="mono">{items[0]?.edition_week_ko ?? "-"}</strong>
+        </div>
+      </div>
+
       <div className="action-bar">
         <button type="button" className="btn btn-primary" onClick={copyMarkdown}>
           STACK-AUDIT.md 복사
         </button>
-        <button type="button" className="btn btn-secondary" onClick={downloadMarkdown}>
-          .md 파일 내려받기
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() =>
+            downloadFile(
+              generateStackAuditMarkdown(items),
+              "STACK-AUDIT.md",
+              "text/markdown;charset=utf-8",
+              "STACK-AUDIT.md 파일을 내려받았습니다."
+            )
+          }
+        >
+          .md 내려받기
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() =>
+            downloadFile(
+              generateIcsCalendar(items),
+              "stack-autopsy-eol-watch.ics",
+              "text/calendar;charset=utf-8",
+              "통합 EOL 재검토 캘린더(.ics)를 내려받았습니다."
+            )
+          }
+        >
+          통합 EOL 캘린더(.ics)
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={copyShareLink}>
+          조합 URL 복사
         </button>
         <button type="button" className="btn btn-secondary" onClick={() => save([])}>
-          바구니 비우기
+          비우기
         </button>
       </div>
-      {feedback ? <p className="inline-feedback" role="status">{feedback}</p> : null}
+      {feedback ? (
+        <p className="inline-feedback" role="status">
+          {feedback}
+        </p>
+      ) : null}
 
       <div className="table-wrap">
         <table className="data-table">
@@ -123,8 +176,9 @@ export function StackBasketClient({ autopsies }: { autopsies: ToolAutopsy[] }) {
             <tr>
               <th>도구</th>
               <th>카테고리</th>
-              <th>GitHub SPDX</th>
-              <th>지원 주기</th>
+              <th>GenRank (ko/en/ja)</th>
+              <th>라이선스</th>
+              <th>최근접 EOL</th>
               <th className="num">OSV 누적</th>
               <th>경고</th>
               <th>관리</th>
@@ -139,10 +193,33 @@ export function StackBasketClient({ autopsies }: { autopsies: ToolAutopsy[] }) {
                   </Link>
                 </td>
                 <td>{a.category.name_ko}</td>
+                <td className="mono">
+                  <a href={a.tool.ranks.ko.genrank_category_url} rel="noopener noreferrer">
+                    {a.tool.ranks.ko.rank ?? "-"}
+                  </a>
+                  {" / "}
+                  <a href={a.tool.ranks.en.genrank_category_url} rel="noopener noreferrer">
+                    {a.tool.ranks.en.rank ?? "-"}
+                  </a>
+                  {" / "}
+                  <a href={a.tool.ranks.ja.genrank_category_url} rel="noopener noreferrer">
+                    {a.tool.ranks.ja.rank ?? "-"}
+                  </a>
+                </td>
                 <td className="mono">{a.ledger.github.license ?? "비공개/상용"}</td>
-                <td className="mono">{a.ledger.eol.status === "ok" ? `최신 ${a.ledger.eol.latest_cycle}` : "해당 없음"}</td>
+                <td className="mono">
+                  {a.ledger.eol.nearest_active_eol_date
+                    ? `${a.ledger.eol.nearest_active_eol_date}${a.eol_days_left !== null && a.eol_days_left <= 120 ? ` (D-${a.eol_days_left})` : ""}`
+                    : a.ledger.eol.status === "ok"
+                    ? `최신 ${a.ledger.eol.latest_cycle}`
+                    : "해당 없음"}
+                </td>
                 <td className="num">{a.ledger.osv.status === "ok" ? a.ledger.osv.total_advisories : "-"}</td>
-                <td>{a.key_warnings.length > 0 ? `${a.key_warnings.length}건` : "없음"}</td>
+                <td>
+                  <span className={a.key_warnings.length > 0 ? "status-tag status-warn status-xs" : "status-tag status-pass status-xs"}>
+                    {a.key_warnings.length > 0 ? `${a.key_warnings.length}건` : "정상"}
+                  </span>
+                </td>
                 <td>
                   <button
                     type="button"

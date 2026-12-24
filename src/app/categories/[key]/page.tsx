@@ -20,7 +20,20 @@ export async function generateMetadata({
 
   return {
     title: `${cat.name_ko} (${cat.key}) 도구 원장 비교`,
-    description: `GenRank ${cat.name_ko}(${cat.name_en} / ${cat.name_ja}) 카테고리 추적 도구들의 라이선스·지원 주기(EOL)·OSV 누적 권고·llms.txt 비교표.`,
+    description: `GenRank ${cat.name_ko}(${cat.name_en} / ${cat.name_ja}) 카테고리 추적 도구들의 라이선스·지원 주기(EOL)·OSV 누적 권고·언어별 순위 비교표.`,
+    alternates: {
+      canonical: `/categories/${cat.key}`,
+    },
+    openGraph: {
+      title: `${cat.name_ko} 도구 원장 비교 | 스택 부검`,
+      description: `${cat.name_ko} 카테고리 AI 추천 순위와 외부 공식 원장 교차 비교`,
+      images: [`/categories/${cat.key}/opengraph-image`],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${cat.name_ko} 도구 원장 비교 | 스택 부검`,
+      images: [`/categories/${cat.key}/opengraph-image`],
+    },
   };
 }
 
@@ -42,7 +55,7 @@ export default async function CategoryPage({
 
   return (
     <div className="shell">
-      <nav className="chip-group chip-rail" aria-label="카테고리 전환">
+      <nav className="chip-group chip-rail chip-scroll-mobile" aria-label="카테고리 전환">
         {allCats.map((c) => (
           <Link
             key={c.key}
@@ -57,21 +70,25 @@ export default async function CategoryPage({
 
       <section className="hero-block">
         <p className="hero-kicker">
-          {category.key} · 측정 주 {snapshot.edition_week_ko} ({snapshot.edition_date_ko})
+          {category.key} · 측정 주 {snapshot.edition_week_ko} ({snapshot.edition_date_ko}) · 출처: GenRank.com
         </p>
         <h1 className="hero-title">{category.name_ko} 도구 원장 비교</h1>
         <p className="hero-lead">
           {category.name_en} · {category.name_ja}. GenRank 3개 언어 공식 페이지:{" "}
           <a href={category.category_url_ko} rel="noopener noreferrer">
-            한국어(ko)
+            한국어(ko) ↗
           </a>{" "}
           ·{" "}
           <a href={category.category_url_en} rel="noopener noreferrer">
-            북미(en)
+            북미(en) ↗
           </a>{" "}
           ·{" "}
           <a href={category.category_url_ja} rel="noopener noreferrer">
-            일본(ja)
+            일본(ja) ↗
+          </a>{" "}
+          ·{" "}
+          <a href={category.question_url_ko} rel="noopener noreferrer">
+            대표 질문 ↗
           </a>
         </p>
       </section>
@@ -81,11 +98,11 @@ export default async function CategoryPage({
           <thead>
             <tr>
               <th>도구</th>
-              <th>GitHub SPDX</th>
-              <th>지원 주기(EOL)</th>
+              <th>GenRank (ko / en / ja)</th>
+              <th>사각지대</th>
+              <th>라이선스(SPDX)</th>
+              <th>최근접 EOL</th>
               <th className="num">OSV 누적</th>
-              <th className="num">GitHub 스타</th>
-              <th>GenRank (ko/en/ja)</th>
               <th>경고</th>
             </tr>
           </thead>
@@ -93,35 +110,50 @@ export default async function CategoryPage({
             {items.map((a) => (
               <tr key={a.tool.slug}>
                 <td>
-                  <Link href={`/tools/${a.tool.slug}`}>
-                    <strong>{a.tool.name}</strong>
-                  </Link>
+                  <div>
+                    <Link href={`/tools/${a.tool.slug}`}>
+                      <strong>{a.tool.name}</strong>
+                    </Link>
+                  </div>
+                  {a.tool.genrank_entity_url ? (
+                    <a href={a.tool.genrank_entity_url} rel="noopener noreferrer" className="text-xs text-muted">
+                      GenRank ↗
+                    </a>
+                  ) : null}
+                </td>
+                <td className="mono">
+                  <a href={a.tool.ranks.ko.genrank_category_url} rel="noopener noreferrer">
+                    {a.tool.ranks.ko.rank !== null ? `${a.tool.ranks.ko.rank}위` : "-"}
+                  </a>
+                  {" / "}
+                  <a href={a.tool.ranks.en.genrank_category_url} rel="noopener noreferrer">
+                    {a.tool.ranks.en.rank !== null ? `${a.tool.ranks.en.rank}위` : "-"}
+                  </a>
+                  {" / "}
+                  <a href={a.tool.ranks.ja.genrank_category_url} rel="noopener noreferrer">
+                    {a.tool.ranks.ja.rank !== null ? `${a.tool.ranks.ja.rank}위` : "-"}
+                  </a>
+                </td>
+                <td className="mono">
+                  <strong>{a.blindspot_score}</strong>/100
                 </td>
                 <td className="mono">{a.ledger.github.license ?? "비공개/상용"}</td>
                 <td className="mono">
-                  {a.ledger.eol.status === "ok"
+                  {a.ledger.eol.nearest_active_eol_date
+                    ? `${a.ledger.eol.nearest_active_eol_date}${a.eol_days_left !== null && a.eol_days_left <= 120 ? ` (D-${a.eol_days_left})` : ""}`
+                    : a.ledger.eol.status === "ok"
                     ? `최신 ${a.ledger.eol.latest_cycle}`
-                    : a.ledger.eol.status === "not_tracked"
-                    ? "해당 없음"
-                    : "조회 실패"}
+                    : "해당 없음"}
                 </td>
                 <td className="num">
                   {a.ledger.osv.status === "ok" ? `${a.ledger.osv.total_advisories}` : "-"}
-                </td>
-                <td className="num">
-                  {a.ledger.github.stars !== null && a.ledger.github.stars !== undefined
-                    ? a.ledger.github.stars.toLocaleString()
-                    : "-"}
-                </td>
-                <td className="mono">
-                  {a.tool.ranks.ko.rank ?? "-"} / {a.tool.ranks.en.rank ?? "-"} / {a.tool.ranks.ja.rank ?? "-"}
                 </td>
                 <td>
                   <span
                     className={
                       a.key_warnings.length > 0
-                        ? "status-tag status-warn"
-                        : "status-tag status-pass"
+                        ? "status-tag status-warn status-xs"
+                        : "status-tag status-pass status-xs"
                     }
                   >
                     {a.key_warnings.length > 0 ? `${a.key_warnings.length}건` : "정상"}
@@ -134,8 +166,7 @@ export default async function CategoryPage({
       </div>
 
       <p className="text-xs text-muted" style={{ marginTop: 12 }}>
-        ※ OSV 누적 건수는 연결된 대표 패키지의 과거 권고 합산(버전 미지정 참고치)이며, 현재 도입할 버전의 취약 여부를 뜻하지 않습니다. GitHub API가{" "}
-        <span className="mono">NOASSERTION</span>을 반환한 경우 각 도구 상세 페이지에서 공식 LICENSE 확인 결과를 별도 표기합니다.
+        ※ 측정 주 {snapshot.edition_week_ko} ({snapshot.edition_date_ko}) 기준. 각 순위 숫자를 누르면 해당 언어권 GenRank.com 카테고리 페이지로 이동합니다. OSV 누적 건수는 연결된 대표 패키지의 과거 권고 합산(버전 미지정 참고치)입니다.
       </p>
     </div>
   );

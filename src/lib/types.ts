@@ -170,6 +170,18 @@ export interface AutopsyAxis {
   source_url: string | null;
 }
 
+export type LicenseRiskTier = "permissive" | "copyleft_or_source_available" | "proprietary";
+
+export interface RecommendedSwap {
+  slug: string;
+  name: string;
+  ko_rank: number | null;
+  license_label: string;
+  warnings_count: number;
+  warnings_saved: number;
+  reason: string;
+}
+
 export interface ToolAutopsy {
   tool: GenRankToolEntry;
   category: GenRankCategoryEntry;
@@ -189,5 +201,75 @@ export interface ToolAutopsy {
     reason: string;
   }>;
   adr_markdown: string;
+  pr_comment_markdown: string;
   counter_prompt: string;
+  blindspot_score: number;
+  eol_days_left: number | null;
+  license_risk_tier: LicenseRiskTier;
+  missing_risk_keys: Array<{ key: string; label: string }>;
+  rank_spread: number | null;
+  recommended_swap: RecommendedSwap | null;
+}
+
+export interface BlindspotContradiction {
+  slug: string;
+  name: string;
+  category_name_ko: string;
+  category_url_ko: string;
+  genrank_entity_url: string | null;
+  question_url_ko: string;
+  ko_rank: number | null;
+  en_rank: number | null;
+  ja_rank: number | null;
+  blindspot_score: number;
+  eol_days_left: number | null;
+  eol_date: string | null;
+  osv_total: number | null;
+  license_note: string;
+  warnings: string[];
+  missing_risk_labels: string[];
+  summary_fact: string;
+}
+
+export interface BlindspotReport {
+  edition_week_ko: string;
+  edition_date_ko: string;
+  total_tools: number;
+  top5_tool_count: number;
+  top5_with_warnings_count: number;
+  imminent_eol_tools: Array<{
+    slug: string;
+    name: string;
+    eol_date: string;
+    days_left: number;
+    ko_rank: number | null;
+    en_rank: number | null;
+    category_url_ko: string;
+    eol_source_url: string | null;
+  }>;
+  license_trap_tools: Array<{
+    slug: string;
+    name: string;
+    ko_rank: number | null;
+    en_rank: number | null;
+    spdx_raw: string | null;
+    official_license_note: string;
+    category_url_ko: string;
+    genrank_entity_url: string | null;
+  }>;
+  divergence_tools: Array<{
+    slug: string;
+    name: string;
+    ko_rank: number | null;
+    en_rank: number | null;
+    ja_rank: number | null;
+    spread: number;
+    category_url_ko: string;
+    category_url_en: string;
+    category_url_ja: string;
+    genrank_entity_url: string | null;
+  }>;
+  top_contradictions: BlindspotContradiction[];
+  zero_mention_lockin_count: number;
+  zero_mention_pricing_count: number;
 }

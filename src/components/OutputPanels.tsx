@@ -131,7 +131,13 @@ export function PatchPanel({
                 {!s.image && !s.npm ? <p className="swap-note">바뀌는 파일은 없습니다.</p> : null}
                 {target ? (
                   <p className="swap-meta">
+                    <span className="muted">GenRank 검증 대안:</span>{" "}
                     <RankLinks ranks={target.tool.ranks} week={week} />
+                    {target.tool.ranks.ko.rank === 1 &&
+                    target.tool.ranks.en.rank === 1 &&
+                    target.tool.ranks.ja.rank === 1 ? (
+                      <span className="num-pine"> · 3개 언어 만장일치 1위</span>
+                    ) : null}
                   </p>
                 ) : null}
               </li>

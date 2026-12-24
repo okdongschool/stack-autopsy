@@ -1,7 +1,8 @@
 # 화면 측정 기록
 
-- 측정일: 2026-12-24
-- 대상: 로컬 빌드(`out/`) 25개 주소 전수 점검(`ego-browser`) 및 배포 완료 주소(`https://stack-autopsy.linda1476.workers.dev`, Version `ff7be388-aa31-432b-a4f0-07e2bf188c05`) 실측 점검(Whale Chromium CDP) 완료.
+- 측정일: 2026-12-25
+- 대상: 로컬 빌드(`out/`) 25개 주소 전수 점검(`ego-browser`) 및 배포 완료 주소(`https://stack-autopsy.linda1476.workers.dev`, Version `20d92e5e-458f-420b-b977-fd7d42cbe5b5`) 실측 점검(Whale Chromium CDP) 완료.
+- CSS 인라인: `scripts/inline-static-html.mjs`가 빌드된 스타일시트를 26개 정적 HTML `<head>`에 `<style data-inline-css="stack-autopsy">`로 인라인해 초기 HTML만으로 색상·타이포·모바일 반응형 규칙이 즉시 적용됩니다.
 
 ## 가로 넘침
 

@@ -44,6 +44,8 @@ interface Props {
   week: string;
   /** Build time, so the first render matches the prerendered HTML */
   buildMs: number;
+  imminentEol?: Array<{ slug: string; name: string; daysLeft: number; eolDate: string }>;
+  fetchPolicy?: { slowMs: number; timeoutMs: number };
 }
 
 interface EmptyInfo {
@@ -52,7 +54,15 @@ interface EmptyInfo {
   mentions: string[];
 }
 
-export function AutopsyWorkbench({ autopsies, categories, products, week, buildMs }: Props) {
+export function AutopsyWorkbench({
+  autopsies,
+  categories,
+  products,
+  week,
+  buildMs,
+  imminentEol = [],
+  fetchPolicy = { slowMs: 2500, timeoutMs: 9000 },
+}: Props) {
   const bySlug = useMemo(() => Object.fromEntries(autopsies.map((a) => [a.tool.slug, a])), [autopsies]);
   const tracked = useMemo(
     () => autopsies.map((a) => ({ slug: a.tool.slug, name: a.tool.name, aliases: a.tool.aliases })),
@@ -372,26 +382,42 @@ export function AutopsyWorkbench({ autopsies, categories, products, week, buildM
           </ul>
         ) : null}
 
-        {repos.length > 0 ? (
-          <div className="watching">
-            <span className="muted">지켜보는 저장소</span>
-            {repos.slice(0, 4).map((r) => (
-              <button
-                key={r.repo}
-                type="button"
-                className="link-btn"
-                disabled={busy}
-                onClick={() => {
-                  setMode("repo");
-                  runRepo(r.repo);
-                }}
-              >
-                {r.repo} <span className="num">경고 {r.warnings}건</span>
-              </button>
-            ))}
-            <Link href="/stack">전체 보기</Link>
-          </div>
-        ) : null}
+        <div className="watching" aria-label="주간 워치와 알림">
+          {repos.length > 0 ? (
+            <>
+              <span className="muted">지켜보는 저장소 {repos.length}개</span>
+              {repos.slice(0, 4).map((r) => (
+                <button
+                  key={r.repo}
+                  type="button"
+                  className="link-btn"
+                  disabled={busy}
+                  onClick={() => {
+                    setMode("repo");
+                    runRepo(r.repo);
+                  }}
+                >
+                  {r.repo} <span className="num">경고 {r.warnings}건</span>
+                </button>
+              ))}
+              <Link href="/stack">워치·.ics 관리</Link>
+            </>
+          ) : (
+            <>
+              <span className="muted">주간 워치 · 매주 월요일 GenRank 갱신</span>
+              {imminentEol.map((item) => (
+                <Link key={item.slug} href={`/tools/${item.slug}`} className="watch-eol">
+                  {item.name} <span className="num num-ochre">EOL D-{item.daysLeft}</span>
+                </Link>
+              ))}
+              <Link href="/stack">내 스택 저장·.ics 알림</Link>
+            </>
+          )}
+        </div>
+        <p className="bench-policy fine">
+          실시간 원장 조회 상태 안내: {(fetchPolicy.slowMs / 1000).toFixed(1)}초 지연 시 취소 버튼,{" "}
+          {Math.round(fetchPolicy.timeoutMs / 1000)}초 시간 초과·404/한도 초과 오류·빈 결과 시 원인 안내와 저장 스냅샷({week} 주) 전환을 제공합니다.
+        </p>
       </div>
 
       <div ref={resultRef} className="result-anchor">

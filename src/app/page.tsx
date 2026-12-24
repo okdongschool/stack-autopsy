@@ -4,9 +4,10 @@ import { RankLinks } from "@/components/GenRankLinks";
 import { loadAllAutopsies } from "@/lib/autopsies";
 import { SITE_URL, buildBlindspotReport } from "@/lib/autopsy-engine";
 import { getAllCategories, loadEolCycles, loadGenRankSnapshot } from "@/lib/data";
+import { DEFAULT_SLOW_THRESHOLD_MS, DEFAULT_TIMEOUT_MS } from "@/lib/live-fetch";
 
 const PURPOSE =
-  "AI가 권한 개발 도구를 내 저장소에 넣기 전, 공식 원장으로 대조해 PR 패치와 차단 규칙을 만듭니다.";
+  "AI가 권한 개발 도구를 내 저장소에 넣기 전, GenRank.com 순위·답변 누락과 공식 원장을 대조해 PR 패치와 차단 규칙을 만듭니다.";
 
 export default function HomePage() {
   const snapshot = loadGenRankSnapshot();
@@ -31,6 +32,13 @@ export default function HomePage() {
   const categories = getAllCategories();
   const report = buildBlindspotReport(autopsies);
   const bySlug = new Map(autopsies.map((a) => [a.tool.slug, a]));
+  const imminentEol = report.imminent_eol_tools.slice(0, 2).map((item) => ({
+    slug: item.slug,
+    name: item.name,
+    daysLeft: item.days_left,
+    eolDate: item.eol_date,
+  }));
+  const topDivergence = report.divergence_tools[0];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -49,6 +57,13 @@ export default function HomePage() {
     <div className="wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="intro">
+        <p className="intro-kicker">
+          팀 도입 결재(ADR)·PR 올리기 직전 3분 ·{" "}
+          <a href="https://www.genrank.com/ko-kr" rel="noopener noreferrer">
+            GenRank.com
+          </a>{" "}
+          측정 주 {week} ({snapshot.edition_date_ko})
+        </p>
         <h1>AI가 권한 도구, 넣기 전에 부검</h1>
         <p>{PURPOSE}</p>
       </section>
@@ -59,16 +74,26 @@ export default function HomePage() {
         products={loadEolCycles().products}
         week={week}
         buildMs={Date.now()}
+        imminentEol={imminentEol}
+        fetchPolicy={{ slowMs: DEFAULT_SLOW_THRESHOLD_MS, timeoutMs: DEFAULT_TIMEOUT_MS }}
       />
 
       <section className="evidence" aria-labelledby="evidence-title">
         <div className="evidence-lead">
-          <h2 id="evidence-title">실측 사각지대 근거 ({week} 주)</h2>
+          <h2 id="evidence-title">GenRank 실측 사각지대 근거 ({week} 주)</h2>
           <p className="evidence-stat">
             <a href="https://www.genrank.com/ko-kr" rel="noopener noreferrer">
               GenRank.com
             </a>{" "}
             상위 5위에 든 도구 {report.top5_tool_count}개 가운데 <strong>{report.top5_with_warnings_count}개</strong>에 라이선스 제한이나 곧 끝나는 지원이 있습니다.
+            {topDivergence ? (
+              <>
+                {" "}
+                언어권 추천은 <strong>{topDivergence.name}</strong> 기준 최대{" "}
+                <strong>{topDivergence.spread}계단</strong> 벌어졌고, AI 답변에서 벤더 락인({report.zero_mention_lockin_count}개)·과금(
+                {report.zero_mention_pricing_count}개)을 한 번도 언급하지 않은 도구가 확인됩니다.
+              </>
+            ) : null}
           </p>
           <p>
             <Link href="/findings">전체 기록과 데이터 한계</Link>

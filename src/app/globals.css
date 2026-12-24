@@ -417,14 +417,19 @@ code,
 /* ---------- home: intro + workbench ---------- */
 
 .intro {
-  padding: 44px 0 26px;
+  padding: 36px 0 24px;
+}
+.intro-kicker {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--soft);
 }
 .intro h1 {
   font-size: clamp(28px, 4.4vw, 46px);
   font-weight: 800;
   letter-spacing: -0.035em;
 }
-.intro p {
+.intro > p:last-child {
   margin-top: 10px;
   font-size: 17px;
   color: var(--soft);
@@ -498,9 +503,26 @@ code,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 18px;
+  gap: 4px 18px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.watch-eol {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.bench-policy {
   margin-top: 6px;
+}
+.genrank-verdict {
+  margin-top: 8px;
   font-size: 15px;
+  color: var(--soft);
+  line-height: 1.55;
 }
 
 .picker-bar {

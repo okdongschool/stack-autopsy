@@ -191,6 +191,22 @@ function ReportHead({
   const share = repo ? `${SITE_URL}/?repo=${repo.fullName}` : `${SITE_URL}/?stack=${items.map((i) => i.slug).join(",")}`;
   const change = previous ? totals.before - previous.warnings : 0;
 
+  // GenRank.com API-driven blindspot summary for the detected stack
+  const koRanks = items.map((i) => i.autopsy.tool.ranks.ko.rank).filter((r): r is number => r !== null);
+  const avgKoRank = koRanks.length > 0 ? (koRanks.reduce((a, b) => a + b, 0) / koRanks.length).toFixed(1) : null;
+  const maxSpreadItem = items
+    .map((i) => ({ name: i.autopsy.tool.name, spread: i.autopsy.rank_spread, ranks: i.autopsy.tool.ranks }))
+    .filter((x): x is { name: string; spread: number; ranks: ToolAutopsy["tool"]["ranks"] } => x.spread !== null && x.spread >= 5)
+    .sort((a, b) => b.spread - a.spread)[0];
+  const zeroMentionCount = items.reduce(
+    (sum, i) => sum + i.autopsy.tool.risk_signals.filter((s) => s.mentioned_count === 0).length,
+    0
+  );
+  const totalAnalyzedAnswers = items.reduce(
+    (sum, i) => sum + (i.autopsy.tool.risk_signals[0]?.total_answers ?? 0),
+    0
+  );
+
   return (
     <header className="slip-head">
       <div className="verdict">
@@ -222,6 +238,30 @@ function ReportHead({
             </>
           )}
         </p>
+        {items.length > 0 && (avgKoRank || zeroMentionCount > 0) ? (
+          <p className="genrank-verdict">
+            <a href="https://www.genrank.com/ko-kr" rel="noopener noreferrer">
+              GenRank.com {week} 주
+            </a>{" "}
+            실측:
+            {avgKoRank ? <> 한국어 AI 평균 <strong className="num">{avgKoRank}위</strong> 추천</> : null}
+            {maxSpreadItem ? (
+              <>
+                {" · "}언어권 최대 <strong className="num">{maxSpreadItem.spread}계단</strong> 격차 ({maxSpreadItem.name}{" "}
+                <span className="num">
+                  ko {maxSpreadItem.ranks.ko.rank ?? "-"}위 / ja {maxSpreadItem.ranks.ja.rank ?? "-"}위
+                </span>
+                )
+              </>
+            ) : null}
+            {zeroMentionCount > 0 ? (
+              <>
+                {" · "}AI 답변 <span className="num">{totalAnalyzedAnswers}편</span> 중 핵심 위험{" "}
+                <strong className="num-ochre">{zeroMentionCount}개 항목 0회 언급</strong>
+              </>
+            ) : null}
+          </p>
+        ) : null}
         {flaggedVersions > 0 ? (
           <p className="slip-change">
             적어 둔 패키지 <strong className="num-risk">{flaggedVersions}개</strong>는 버전을 올려야 합니다. 아래에 버전별 권고를 적었습니다.

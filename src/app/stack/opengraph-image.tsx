@@ -17,14 +17,14 @@ export default function StackOpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#f7f5f0",
-          color: "#141413",
+          backgroundColor: "#F6F3EC",
+          color: "#141619",
           padding: "56px 68px",
-          border: "1px solid #d6d1c7",
+          border: "1px solid #DDD7CA",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#57534e" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#525860" }}>
           <span>STACKAUTOPSY · MY STACK WATCH</span>
           <span>{`GENRANK ${snapshot.edition_week_ko} · SOURCE: GENRANK.COM`}</span>
         </div>
@@ -32,7 +32,7 @@ export default function StackOpenGraphImage() {
           <div style={{ fontSize: 60, fontWeight: 700, lineHeight: 1.15 }}>
             STACK-AUDIT.md &amp; EOL Calendar (.ics)
           </div>
-          <div style={{ fontSize: 28, color: "#44403c" }}>
+          <div style={{ fontSize: 28, color: "#525860" }}>
             Track saved stack EOL countdowns, license constraints, and GenRank weekly rank shifts.
           </div>
         </div>
@@ -41,8 +41,8 @@ export default function StackOpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             fontSize: 22,
-            color: "#57534e",
-            borderTop: "1px solid #d6d1c7",
+            color: "#525860",
+            borderTop: "1px solid #DDD7CA",
             paddingTop: 22,
           }}
         >

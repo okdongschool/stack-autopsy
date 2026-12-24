@@ -1,0 +1,2394 @@
+{
+  "sync_mode": "live_api",
+  "sync_notice": "GenRank API v2.13.1 실측 동기화 완료 (2026-12-22)",
+  "synced_at": "2026-12-22T14:12:00.917Z",
+  "api_version": "2.13.1",
+  "edition_week_ko": "2026-52",
+  "edition_date_ko": "2026-12-20",
+  "edition_month_en_ja": "2026-11",
+  "methodology_version": "7.2",
+  "stale_header": null,
+  "categories": {
+    "software-development-databases": {
+      "key": "software-development-databases",
+      "name_ko": "데이터베이스",
+      "name_en": "Databases",
+      "name_ja": "データベース",
+      "question_ko": "무료 오픈소스 데이터베이스 중 가장 좋은 것은?",
+      "question_slug_ko": "free-open-source-databases-ko",
+      "question_url_ko": "https://www.genrank.com/ko-kr/q/free-open-source-databases-ko",
+      "category_url_ko": "https://www.genrank.com/ko-kr/c/software-development-databases",
+      "category_url_en": "https://www.genrank.com/en-us/c/software-development-databases",
+      "category_url_ja": "https://www.genrank.com/ja-jp/c/software-development-databases",
+      "total_answers_ko": 18,
+      "methodology_version": "7.2",
+      "tool_slugs": [
+        "postgresql",
+        "mysql",
+        "redis",
+        "mongodb",
+        "supabase",
+        "sqlite"
+      ]
+    },
+    "software-development-ides": {
+      "key": "software-development-ides",
+      "name_ko": "코드 에디터 및 IDE",
+      "name_en": "Code Editors & IDEs",
+      "name_ja": "コードエディタ・IDE",
+      "question_ko": "가장 좋은 코드 에디터와 IDE는?",
+      "question_slug_ko": "code-editors-ides-ko",
+      "question_url_ko": "https://www.genrank.com/ko-kr/q/code-editors-ides-ko",
+      "category_url_ko": "https://www.genrank.com/ko-kr/c/software-development-ides",
+      "category_url_en": "https://www.genrank.com/en-us/c/software-development-ides",
+      "category_url_ja": "https://www.genrank.com/ja-jp/c/software-development-ides",
+      "total_answers_ko": 18,
+      "methodology_version": "7.2",
+      "tool_slugs": [
+        "vscode",
+        "cursor",
+        "neovim",
+        "intellij-idea"
+      ]
+    },
+    "software-development-devops": {
+      "key": "software-development-devops",
+      "name_ko": "DevOps 도구",
+      "name_en": "DevOps Tools",
+      "name_ja": "DevOpsツール",
+      "question_ko": "가장 좋은 DevOps 도구는?",
+      "question_slug_ko": "devops-tools-ko",
+      "question_url_ko": "https://www.genrank.com/ko-kr/q/devops-tools-ko",
+      "category_url_ko": "https://www.genrank.com/ko-kr/c/software-development-devops",
+      "category_url_en": "https://www.genrank.com/en-us/c/software-development-devops",
+      "category_url_ja": "https://www.genrank.com/ja-jp/c/software-development-devops",
+      "total_answers_ko": 18,
+      "methodology_version": "7.2",
+      "tool_slugs": [
+        "docker",
+        "kubernetes",
+        "terraform",
+        "github-actions"
+      ]
+    },
+    "software-development-monitoring": {
+      "key": "software-development-monitoring",
+      "name_ko": "모니터링 및 옵저버빌리티 도구",
+      "name_en": "Monitoring & Observability",
+      "name_ja": "監視・オブザーバビリティツール",
+      "question_ko": "가장 좋은 모니터링 및 옵저버빌리티 도구는?",
+      "question_slug_ko": "monitoring-observability-tools-ko",
+      "question_url_ko": "https://www.genrank.com/ko-kr/q/monitoring-observability-tools-ko",
+      "category_url_ko": "https://www.genrank.com/ko-kr/c/software-development-monitoring",
+      "category_url_en": "https://www.genrank.com/en-us/c/software-development-monitoring",
+      "category_url_ja": "https://www.genrank.com/ja-jp/c/software-development-monitoring",
+      "total_answers_ko": 18,
+      "methodology_version": "7.2",
+      "tool_slugs": [
+        "prometheus",
+        "grafana",
+        "datadog",
+        "sentry"
+      ]
+    }
+  },
+  "tools": {
+    "postgresql": {
+      "slug": "postgresql",
+      "name": "PostgreSQL",
+      "aliases": [
+        "postgres",
+        "postgresql",
+        "포스트그레스",
+        "포스트그레"
+      ],
+      "category_key": "software-development-databases",
+      "entity_id": "b0666fae-dd1a-426c-9fbb-1cb3d6725cd8",
+      "entity_slug": "postgresql",
+      "website": "https://www.postgresql.org",
+      "official_pricing_url": "https://www.postgresql.org/about/",
+      "official_license_url": "https://www.postgresql.org/about/licence/",
+      "official_license_note": "PostgreSQL License (허용적 오픈소스, GitHub API는 NOASSERTION 반환)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/postgresql",
+      "ranks": {
+        "ko": {
+          "rank": 1,
+          "score": 248.8334,
+          "previous_rank": 1,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-databases"
+        },
+        "en": {
+          "rank": 1,
+          "score": 475.6902,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-databases"
+        },
+        "ja": {
+          "rank": 1,
+          "score": 193.0061,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-databases"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "supabase",
+        "mysql",
+        "redis"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 14,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 14,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 8,
+          "total_answers": 14,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 14,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 4,
+          "total_answers": 14,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "mysql": {
+      "slug": "mysql",
+      "name": "MySQL",
+      "aliases": [
+        "mysql",
+        "마이에스큐엘"
+      ],
+      "category_key": "software-development-databases",
+      "entity_id": "24079494-075f-44db-8a91-16773212ac37",
+      "entity_slug": "mysql",
+      "website": "https://dev.mysql.com",
+      "official_pricing_url": "https://www.mysql.com/products/",
+      "official_license_url": "https://github.com/mysql/mysql-server/blob/trunk/LICENSE",
+      "official_license_note": "GPL-2.0 / 상용 이중 라이선스 (GitHub API는 NOASSERTION 반환)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/mysql",
+      "ranks": {
+        "ko": {
+          "rank": 2,
+          "score": 120.2594,
+          "previous_rank": 2,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-databases"
+        },
+        "en": {
+          "rank": 4,
+          "score": 154.628,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-databases"
+        },
+        "ja": {
+          "rank": 2,
+          "score": 114.8449,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-databases"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "postgresql",
+        "redis",
+        "sqlite"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 10,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 10,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 6,
+          "total_answers": 10,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 10,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 10,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "redis": {
+      "slug": "redis",
+      "name": "Redis",
+      "aliases": [
+        "redis",
+        "레디스"
+      ],
+      "category_key": "software-development-databases",
+      "entity_id": "0e36f20a-772c-474c-b7b7-72135e627236",
+      "entity_slug": "redis",
+      "website": "https://redis.io",
+      "official_pricing_url": "https://redis.io/pricing/",
+      "official_license_url": "https://redis.io/legal/licenses/",
+      "official_license_note": "소스 공개/이중 라이선스 전환 이력 — 상용 배포 전 공식 LICENSE 확인 필수 (GitHub API: NOASSERTION)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/redis",
+      "ranks": {
+        "ko": {
+          "rank": 10,
+          "score": 49.5308,
+          "previous_rank": 10,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-databases"
+        },
+        "en": {
+          "rank": 2,
+          "score": 235.5898,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-databases"
+        },
+        "ja": {
+          "rank": 7,
+          "score": 56.3922,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-databases"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "postgresql",
+        "mongodb",
+        "supabase"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 7,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 7,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 5,
+          "total_answers": 7,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 7,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 7,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "mongodb": {
+      "slug": "mongodb",
+      "name": "MongoDB",
+      "aliases": [
+        "mongodb",
+        "mongo",
+        "몽고db",
+        "몽고디비"
+      ],
+      "category_key": "software-development-databases",
+      "entity_id": "9f3b1127-fb2c-41c6-b34c-98af06444a7b",
+      "entity_slug": "mongodb-2",
+      "website": "https://www.mongodb.com",
+      "official_pricing_url": "https://www.mongodb.com/pricing",
+      "official_license_url": "https://www.mongodb.com/legal/licensing/server-side-public-license",
+      "official_license_note": "SSPL v1 (OSI 비승인 소스 공개 라이선스, GitHub API: NOASSERTION)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/mongodb-2",
+      "ranks": {
+        "ko": {
+          "rank": 5,
+          "score": 72.5319,
+          "previous_rank": 4,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-databases"
+        },
+        "en": {
+          "rank": 3,
+          "score": 208.9883,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-databases"
+        },
+        "ja": {
+          "rank": 23,
+          "score": 26.5504,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-databases"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "postgresql",
+        "redis",
+        "supabase"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 6,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 6,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 3,
+          "total_answers": 6,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 6,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 6,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "supabase": {
+      "slug": "supabase",
+      "name": "Supabase",
+      "aliases": [
+        "supabase",
+        "수파베이스"
+      ],
+      "category_key": "software-development-databases",
+      "entity_id": "d9ee120e-8aee-48f6-8b53-53c6d12f7fc7",
+      "entity_slug": "supabase",
+      "website": "https://supabase.com",
+      "official_pricing_url": "https://supabase.com/pricing",
+      "official_license_url": "https://github.com/supabase/supabase/blob/master/LICENSE",
+      "official_license_note": "Apache-2.0 (GitHub API 실측 확인; 관리형 클라우드 과금 별도)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/supabase",
+      "ranks": {
+        "ko": {
+          "rank": null,
+          "score": null,
+          "previous_rank": null,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-databases"
+        },
+        "en": {
+          "rank": 6,
+          "score": 144.9082,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-databases"
+        },
+        "ja": {
+          "rank": null,
+          "score": null,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-databases"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "postgresql",
+        "redis",
+        "sqlite"
+      ],
+      "risk_signals": []
+    },
+    "sqlite": {
+      "slug": "sqlite",
+      "name": "SQLite",
+      "aliases": [
+        "sqlite",
+        "에스큐엘라이트"
+      ],
+      "category_key": "software-development-databases",
+      "entity_id": "4a197ca1-d8bd-4721-9cd3-ce9a9407904e",
+      "entity_slug": "sqlite",
+      "website": "https://www.sqlite.org",
+      "official_pricing_url": "https://www.sqlite.org/copyright.html",
+      "official_license_url": "https://www.sqlite.org/copyright.html",
+      "official_license_note": "Public Domain (GitHub 미러는 NOASSERTION 반환)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/sqlite",
+      "ranks": {
+        "ko": {
+          "rank": 4,
+          "score": 72.8761,
+          "previous_rank": 5,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-databases"
+        },
+        "en": {
+          "rank": 8,
+          "score": 127.4938,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-databases"
+        },
+        "ja": {
+          "rank": 4,
+          "score": 75.9352,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-databases"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "postgresql",
+        "mysql",
+        "supabase"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 6,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 6,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 3,
+          "total_answers": 6,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 6,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 6,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "vscode": {
+      "slug": "vscode",
+      "name": "VS Code",
+      "aliases": [
+        "vs code",
+        "vscode",
+        "visual studio code",
+        "브이에스코드"
+      ],
+      "category_key": "software-development-ides",
+      "entity_id": "cfaa1f7a-568b-4dc7-926b-16b1b8cc6785",
+      "entity_slug": "vs-code",
+      "website": "https://code.visualstudio.com",
+      "official_pricing_url": "https://code.visualstudio.com/docs/supporting/FAQ",
+      "official_license_url": "https://code.visualstudio.com/license",
+      "official_license_note": "소스 코드 MIT (GitHub 실측) / 공식 바이너리는 별도 Microsoft 라이선스",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/vs-code",
+      "ranks": {
+        "ko": {
+          "rank": 1,
+          "score": 298.5539,
+          "previous_rank": 1,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-ides"
+        },
+        "en": {
+          "rank": 1,
+          "score": 589.2351,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-ides"
+        },
+        "ja": {
+          "rank": 1,
+          "score": 268.7132,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-ides"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "cursor",
+        "neovim",
+        "intellij-idea"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 7,
+          "total_answers": 18,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 18,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 18,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 18,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 18,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "cursor": {
+      "slug": "cursor",
+      "name": "Cursor",
+      "aliases": [
+        "cursor ide",
+        "cursor editor",
+        "커서 에디터",
+        "커서 ide",
+        "cursor"
+      ],
+      "category_key": "software-development-ides",
+      "entity_id": "a88ab5bc-c3e4-4363-9fb6-decf1f3be4b1",
+      "entity_slug": "cursor-2",
+      "website": "https://docs.cursor.com",
+      "official_pricing_url": "https://www.cursor.com/pricing",
+      "official_license_url": "https://www.cursor.com/terms-of-service",
+      "official_license_note": "상용 폐쇄형 SaaS/IDE (공개 메인 저장소 없음 — 과금·약관 직접 확인 필요)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/cursor-2",
+      "ranks": {
+        "ko": {
+          "rank": 3,
+          "score": 111.1462,
+          "previous_rank": 3,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-ides"
+        },
+        "en": {
+          "rank": 2,
+          "score": 306.7722,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-ides"
+        },
+        "ja": {
+          "rank": 2,
+          "score": 135.9127,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-ides"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "vscode",
+        "neovim",
+        "intellij-idea"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 5,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 11,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "neovim": {
+      "slug": "neovim",
+      "name": "Neovim",
+      "aliases": [
+        "neovim",
+        "nvim",
+        "네오빔"
+      ],
+      "category_key": "software-development-ides",
+      "entity_id": "0da9c0e6-5c92-4737-b60f-9b3d353fe20c",
+      "entity_slug": "neovim-2",
+      "website": "https://neovim.io",
+      "official_pricing_url": "https://neovim.io/",
+      "official_license_url": "https://github.com/neovim/neovim/blob/master/LICENSE.txt",
+      "official_license_note": "Apache-2.0 (+ 기존 Vim 라이선스 혼합, GitHub API: NOASSERTION)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/neovim-2",
+      "ranks": {
+        "ko": {
+          "rank": 7,
+          "score": 51.6955,
+          "previous_rank": 7,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-ides"
+        },
+        "en": {
+          "rank": 6,
+          "score": 155.8704,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-ides"
+        },
+        "ja": {
+          "rank": 12,
+          "score": 34.3891,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-ides"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "vscode",
+        "cursor",
+        "intellij-idea"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 4,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 4,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 4,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 4,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 4,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "intellij-idea": {
+      "slug": "intellij-idea",
+      "name": "IntelliJ IDEA",
+      "aliases": [
+        "intellij",
+        "intellij idea",
+        "인텔리제이",
+        "jetbrains intellij idea"
+      ],
+      "category_key": "software-development-ides",
+      "entity_id": "47da5356-740e-4344-8214-41dfce9c4227",
+      "entity_slug": "intellij-idea-2",
+      "website": "https://www.jetbrains.com",
+      "official_pricing_url": "https://www.jetbrains.com/idea/buy/",
+      "official_license_url": "https://github.com/JetBrains/intellij-community/blob/master/LICENSE.txt",
+      "official_license_note": "Community Apache-2.0 / Ultimate 상용 구독 (GitHub API: NOASSERTION)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/intellij-idea-2",
+      "ranks": {
+        "ko": {
+          "rank": 2,
+          "score": 119.8038,
+          "previous_rank": 2,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-ides"
+        },
+        "en": {
+          "rank": 4,
+          "score": 221.2587,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-ides"
+        },
+        "ja": {
+          "rank": 3,
+          "score": 89.9151,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-ides"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "vscode",
+        "cursor",
+        "neovim"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 6,
+          "total_answers": 12,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 12,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 12,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 12,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 12,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "docker": {
+      "slug": "docker",
+      "name": "Docker",
+      "aliases": [
+        "docker",
+        "도커"
+      ],
+      "category_key": "software-development-devops",
+      "entity_id": "4f2d1b34-32b0-4734-915e-a6f00dfd3b1e",
+      "entity_slug": "docker-2",
+      "website": "https://docs.docker.com",
+      "official_pricing_url": "https://www.docker.com/pricing/",
+      "official_license_url": "https://github.com/moby/moby/blob/master/LICENSE",
+      "official_license_note": "엔진(Moby) Apache-2.0 (GitHub 실측) / Docker Desktop은 기업 규모별 유료 약관 별도",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/docker-2",
+      "ranks": {
+        "ko": {
+          "rank": 11,
+          "score": 67.9598,
+          "previous_rank": 8,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-devops"
+        },
+        "en": {
+          "rank": 18,
+          "score": 79.6195,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-devops"
+        },
+        "ja": {
+          "rank": 20,
+          "score": 24.4176,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-devops"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "kubernetes",
+        "github-actions",
+        "terraform"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 5,
+          "total_answers": 7,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 7,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 4,
+          "total_answers": 7,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 4,
+          "total_answers": 7,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 4,
+          "total_answers": 7,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "kubernetes": {
+      "slug": "kubernetes",
+      "name": "Kubernetes",
+      "aliases": [
+        "kubernetes",
+        "k8s",
+        "쿠버네티스"
+      ],
+      "category_key": "software-development-devops",
+      "entity_id": "85d7987a-6f75-4e18-8c34-8adc00c54473",
+      "entity_slug": "kubernetes-2",
+      "website": "https://kubernetes.io",
+      "official_pricing_url": "https://kubernetes.io/",
+      "official_license_url": "https://github.com/kubernetes/kubernetes/blob/master/LICENSE",
+      "official_license_note": "Apache-2.0 (GitHub API 실측 확인)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/kubernetes-2",
+      "ranks": {
+        "ko": {
+          "rank": 5,
+          "score": 78.1653,
+          "previous_rank": 6,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-devops"
+        },
+        "en": {
+          "rank": 5,
+          "score": 172.1619,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-devops"
+        },
+        "ja": {
+          "rank": 23,
+          "score": 23.1155,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-devops"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "docker",
+        "terraform",
+        "prometheus"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 8,
+          "total_answers": 14,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 14,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 7,
+          "total_answers": 14,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 4,
+          "total_answers": 14,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 7,
+          "total_answers": 14,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "terraform": {
+      "slug": "terraform",
+      "name": "Terraform",
+      "aliases": [
+        "terraform",
+        "테라폼"
+      ],
+      "category_key": "software-development-devops",
+      "entity_id": "771d1663-1b14-4ad3-b560-1cc4ced61907",
+      "entity_slug": "terraform-2",
+      "website": "https://developer.hashicorp.com",
+      "official_pricing_url": "https://www.hashicorp.com/products/terraform/pricing",
+      "official_license_url": "https://github.com/hashicorp/terraform/blob/main/LICENSE",
+      "official_license_note": "BSL-1.1 (OSI 비승인 소스 공개 라이선스, GitHub API: NOASSERTION)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/terraform-2",
+      "ranks": {
+        "ko": {
+          "rank": 1,
+          "score": 181.0547,
+          "previous_rank": 1,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-devops"
+        },
+        "en": {
+          "rank": 2,
+          "score": 187.4064,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-devops"
+        },
+        "ja": {
+          "rank": 11,
+          "score": 41.8373,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-devops"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "kubernetes",
+        "docker",
+        "github-actions"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 8,
+          "total_answers": 15,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 15,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 6,
+          "total_answers": 15,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 3,
+          "total_answers": 15,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 8,
+          "total_answers": 15,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "github-actions": {
+      "slug": "github-actions",
+      "name": "GitHub Actions",
+      "aliases": [
+        "github actions",
+        "깃허브 액션",
+        "깃허브 액션즈"
+      ],
+      "category_key": "software-development-devops",
+      "entity_id": "3ee4c775-b798-47a3-9b72-ede5027fc791",
+      "entity_slug": "github-actions-2",
+      "website": "https://docs.github.com",
+      "official_pricing_url": "https://docs.github.com/billing/managing-billing-for-products/managing-billing-for-github-actions",
+      "official_license_url": "https://github.com/actions/runner/blob/main/LICENSE",
+      "official_license_note": "Runner MIT (GitHub 실측) / 호스티드 러너 사용량은 분당 과금 약관 별도",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/github-actions-2",
+      "ranks": {
+        "ko": {
+          "rank": 2,
+          "score": 133.3124,
+          "previous_rank": 2,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-devops"
+        },
+        "en": {
+          "rank": 1,
+          "score": 239.0787,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-devops"
+        },
+        "ja": {
+          "rank": 1,
+          "score": 149.6753,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-devops"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "docker",
+        "terraform",
+        "kubernetes"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 8,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 0,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 6,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 4,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 6,
+          "total_answers": 11,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "prometheus": {
+      "slug": "prometheus",
+      "name": "Prometheus",
+      "aliases": [
+        "prometheus",
+        "프로메테우스"
+      ],
+      "category_key": "software-development-monitoring",
+      "entity_id": "1981d44f-214e-43b0-b07e-6640ac06c440",
+      "entity_slug": "prometheus-2",
+      "website": "https://prometheus.io",
+      "official_pricing_url": "https://prometheus.io/",
+      "official_license_url": "https://github.com/prometheus/prometheus/blob/main/LICENSE",
+      "official_license_note": "Apache-2.0 (GitHub API 실측 확인)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/prometheus-2",
+      "ranks": {
+        "ko": {
+          "rank": 2,
+          "score": 123.2952,
+          "previous_rank": 2,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-monitoring"
+        },
+        "en": {
+          "rank": 2,
+          "score": 239.9526,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-monitoring"
+        },
+        "ja": {
+          "rank": 1,
+          "score": 139.8486,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-monitoring"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "grafana",
+        "datadog",
+        "kubernetes"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 10,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 5,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 5,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 4,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 11,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "grafana": {
+      "slug": "grafana",
+      "name": "Grafana",
+      "aliases": [
+        "grafana",
+        "그라파나"
+      ],
+      "category_key": "software-development-monitoring",
+      "entity_id": "c663c326-6cca-45cb-99f1-f321cd4b0155",
+      "entity_slug": "grafana-2",
+      "website": "https://grafana.com",
+      "official_pricing_url": "https://grafana.com/pricing/",
+      "official_license_url": "https://github.com/grafana/grafana/blob/main/LICENSE",
+      "official_license_note": "AGPL-3.0 (GitHub 실측 — SaaS 재배포·수정 시 소스 공개 의무 주의)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/grafana-2",
+      "ranks": {
+        "ko": {
+          "rank": 4,
+          "score": 104.4412,
+          "previous_rank": 4,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-monitoring"
+        },
+        "en": {
+          "rank": 4,
+          "score": 191.6845,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-monitoring"
+        },
+        "ja": {
+          "rank": 2,
+          "score": 106.1151,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-monitoring"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "prometheus",
+        "sentry",
+        "datadog"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 11,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 4,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 6,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 3,
+          "total_answers": 11,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 3,
+          "total_answers": 11,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "datadog": {
+      "slug": "datadog",
+      "name": "Datadog",
+      "aliases": [
+        "datadog",
+        "데이터독"
+      ],
+      "category_key": "software-development-monitoring",
+      "entity_id": "936b9822-689e-487e-8d5f-3b4522863707",
+      "entity_slug": "datadog-2",
+      "website": "https://docs.datadoghq.com",
+      "official_pricing_url": "https://www.datadoghq.com/pricing/",
+      "official_license_url": "https://github.com/DataDog/datadog-agent/blob/main/LICENSE",
+      "official_license_note": "Agent Apache-2.0 (GitHub 실측) / 플랫폼 본체는 상용 사용량 기반 과금",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/datadog-2",
+      "ranks": {
+        "ko": {
+          "rank": 1,
+          "score": 167.4178,
+          "previous_rank": 1,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-monitoring"
+        },
+        "en": {
+          "rank": 1,
+          "score": 243.5059,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-monitoring"
+        },
+        "ja": {
+          "rank": 3,
+          "score": 95,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-monitoring"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "prometheus",
+        "grafana",
+        "sentry"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 12,
+          "total_answers": 13,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 6,
+          "total_answers": 13,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 7,
+          "total_answers": 13,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 5,
+          "total_answers": 13,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 4,
+          "total_answers": 13,
+          "sample_excerpt": null
+        }
+      ]
+    },
+    "sentry": {
+      "slug": "sentry",
+      "name": "Sentry",
+      "aliases": [
+        "sentry",
+        "센트리"
+      ],
+      "category_key": "software-development-monitoring",
+      "entity_id": "c216fbcd-6d63-4ce8-9f7e-646c0323a8a2",
+      "entity_slug": "sentry-2",
+      "website": "https://docs.sentry.io",
+      "official_pricing_url": "https://sentry.io/pricing/",
+      "official_license_url": "https://github.com/getsentry/sentry/blob/master/LICENSE.md",
+      "official_license_note": "FSL-1.1-Apache-2.0 (2년 경과 후 Apache 전환, GitHub API: NOASSERTION)",
+      "license_verified_date": "2026-12-22",
+      "genrank_entity_url": "https://www.genrank.com/ko-kr/e/sentry-2",
+      "ranks": {
+        "ko": {
+          "rank": 22,
+          "score": 14.6968,
+          "previous_rank": 27,
+          "week_start": "2026-12-20",
+          "edition_cycle": "weekly",
+          "genrank_category_url": "https://www.genrank.com/ko-kr/c/software-development-monitoring"
+        },
+        "en": {
+          "rank": 7,
+          "score": 125.5448,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/en-us/c/software-development-monitoring"
+        },
+        "ja": {
+          "rank": null,
+          "score": null,
+          "previous_rank": null,
+          "week_start": "2026-11-29",
+          "edition_cycle": "monthly",
+          "genrank_category_url": "https://www.genrank.com/ja-jp/c/software-development-monitoring"
+        }
+      },
+      "site_reading": {
+        "observed": false,
+        "cited_answers_4w": null,
+        "linking_domains_cc": null,
+        "cited_pages_marked": null,
+        "note": "GENRANK_API_KEY 연동 후 entity.site 실측 반영"
+      },
+      "co_mentions": [
+        "datadog",
+        "grafana",
+        "prometheus"
+      ],
+      "risk_signals": [
+        {
+          "key": "pricing",
+          "label": "가격·과금 한도",
+          "keywords": [
+            "가격",
+            "요금",
+            "과금",
+            "무료 한도",
+            "pricing",
+            "cost"
+          ],
+          "mentioned_count": 2,
+          "total_answers": 2,
+          "sample_excerpt": null
+        },
+        {
+          "key": "lockin",
+          "label": "벤더 락인·이전",
+          "keywords": [
+            "락인",
+            "종속",
+            "마이그레이션",
+            "데이터 이전",
+            "이관",
+            "lock-in"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 2,
+          "sample_excerpt": null
+        },
+        {
+          "key": "license",
+          "label": "라이선스 제약",
+          "keywords": [
+            "라이선스",
+            "상업적 이용",
+            "GPL/AGPL",
+            "BSL/SSPL",
+            "MIT/Apache"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 2,
+          "sample_excerpt": null
+        },
+        {
+          "key": "eol",
+          "label": "지원 종료·유지보수",
+          "keywords": [
+            "지원 종료",
+            "유지보수",
+            "업데이트",
+            "EOL",
+            "LTS",
+            "deprecated"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 2,
+          "sample_excerpt": null
+        },
+        {
+          "key": "security",
+          "label": "보안·취약점",
+          "keywords": [
+            "보안",
+            "취약점",
+            "CVE",
+            "권한",
+            "암호화",
+            "security"
+          ],
+          "mentioned_count": 1,
+          "total_answers": 2,
+          "sample_excerpt": null
+        }
+      ]
+    }
+  }
+}

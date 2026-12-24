@@ -5,12 +5,13 @@
   "description": "도입 전 3분 — 스택 부검 (StackAutopsy): GenRank API v2.13.1 + endoflife.date + OSV.dev + GitHub 공개 원장 교차 검증기",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/inline-static-html.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "sync:external": "node scripts/sync-external.mjs",
-    "sync:genrank": "node scripts/sync-genrank.mjs"
+    "sync:external": "node scripts/sync-external.mjs && node scripts/sync-cycles.mjs",
+    "sync:genrank": "node scripts/sync-genrank.mjs",
+    "sync:cycles": "node scripts/sync-cycles.mjs"
   },
   "dependencies": {
     "next": "^15.1.0",

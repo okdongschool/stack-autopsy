@@ -1,159 +1,60 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { readBasket, subscribeBasket, toggleBasketSlug } from "@/lib/basket-storage";
 import { generateIcsCalendar } from "@/lib/autopsy-engine";
 import type { ToolAutopsy } from "@/lib/types";
+import { CopyButton, DownloadButton, Tabs } from "./ui";
 
-interface ToolActionsProps {
-  autopsy: ToolAutopsy;
-}
+type DocKey = "adr" | "pr" | "prompt";
 
-export function ToolActions({ autopsy }: ToolActionsProps) {
-  const { tool, adr_markdown: adrMarkdown, pr_comment_markdown: prComment, counter_prompt: counterPrompt } = autopsy;
-  const [feedback, setFeedback] = useState<string>("");
-  const [inBasket, setInBasket] = useState<boolean>(false);
-  const [previewMode, setPreviewMode] = useState<"none" | "adr" | "pr">("none");
+/** Documents for one tool: decision record, PR comment, and the question to ask the AI back. */
+export function ToolActions({ autopsy }: { autopsy: ToolAutopsy }) {
+  const { tool } = autopsy;
+  const [doc, setDoc] = useState<DocKey>("adr");
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    setInBasket(readBasket().includes(tool.slug));
-    return subscribeBasket((list) => setInBasket(list.includes(tool.slug)));
+    setSaved(readBasket().includes(tool.slug));
+    return subscribeBasket((list) => setSaved(list.includes(tool.slug)));
   }, [tool.slug]);
 
-  async function copyText(text: string, label: string, fallbackMode: "adr" | "pr" = "adr") {
-    try {
-      await navigator.clipboard.writeText(text);
-      setFeedback(`${label}를 클립보드에 복사했습니다.`);
-    } catch {
-      setPreviewMode(fallbackMode);
-      setFeedback("자동 복사가 차단되어 아래 원문 미리보기를 열었습니다.");
-    }
-  }
-
-  function downloadFile(content: string, filename: string, mime: string, label: string) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    setFeedback(`${label}(${filename})을 내려받았습니다.`);
-  }
-
-  function handleToggleBasket() {
-    const { next, added } = toggleBasketSlug(tool.slug);
-    setInBasket(added);
-    setFeedback(
-      added
-        ? `${tool.name}을(를) 내 스택 워치에 담았습니다. (현재 ${next.length}개)`
-        : `${tool.name}을(를) 내 스택 워치에서 뺐습니다. (현재 ${next.length}개)`
-    );
-  }
+  const docs: Record<DocKey, { label: string; file: string; text: string }> = {
+    adr: { label: "팀 ADR", file: `ADR-0001-adopt-${tool.slug}.md`, text: autopsy.adr_markdown },
+    pr: { label: "PR 리뷰 코멘트", file: `pr-comment-${tool.slug}.md`, text: autopsy.pr_comment_markdown },
+    prompt: { label: "AI 반문 프롬프트", file: `ask-back-${tool.slug}.txt`, text: autopsy.counter_prompt },
+  };
+  const current = docs[doc];
+  const idPrefix = `doc-${tool.slug}`;
 
   return (
-    <div className="tool-actions-wrap">
-      <div className="action-bar">
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => copyText(adrMarkdown, "팀 ADR 마크다운", "adr")}
-        >
-          팀 ADR 복사
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => copyText(prComment, "GitHub PR 체크리스트", "pr")}
-        >
-          PR 체크리스트 복사
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => copyText(counterPrompt, "AI 반문 프롬프트", "adr")}
-        >
-          AI 반문 프롬프트
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() =>
-            downloadFile(
-              generateIcsCalendar([autopsy]),
-              `stack-autopsy-eol-${tool.slug}.ics`,
-              "text/calendar;charset=utf-8",
-              "EOL 재검토 일정"
-            )
-          }
-        >
-          EOL 캘린더(.ics)
-        </button>
-        <button
-          type="button"
-          className={inBasket ? "btn btn-secondary btn-active-toggle" : "btn btn-secondary"}
-          onClick={handleToggleBasket}
-        >
-          {inBasket ? "내 스택에 담김 ✓" : "내 스택에 담기"}
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() =>
-            downloadFile(
-              adrMarkdown,
-              `ADR-0001-adopt-${tool.slug}.md`,
-              "text/markdown;charset=utf-8",
-              "ADR 문서"
-            )
-          }
-        >
-          ADR .md 저장
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => setPreviewMode((m) => (m === "none" ? "adr" : "none"))}
-        >
-          {previewMode === "none" ? "문서 미리보기" : "미리보기 닫기"}
+    <section className="docs" aria-label={`${tool.name} 문서 내보내기`}>
+      <Tabs
+        className="tabs tabs-sub"
+        label="문서 종류"
+        idPrefix={idPrefix}
+        active={doc}
+        onChange={setDoc}
+        tabs={(Object.keys(docs) as DocKey[]).map((key) => ({ key, label: docs[key].label }))}
+      />
+      <div id={`${idPrefix}-panel`} role="tabpanel" aria-labelledby={`${idPrefix}-tab-${doc}`}>
+        <pre className="doc-preview" tabIndex={0}>
+          {current.text}
+        </pre>
+      </div>
+      <div className="actions">
+        <CopyButton primary text={current.text} label={`${current.label} 복사`} />
+        <DownloadButton content={current.text} filename={current.file} mime="text/markdown" label="파일로 저장" />
+        <DownloadButton
+          content={() => generateIcsCalendar([autopsy])}
+          filename={`stack-autopsy-eol-${tool.slug}.ics`}
+          mime="text/calendar"
+          label="지원 종료 일정 .ics"
+        />
+        <button type="button" className="btn" aria-pressed={saved} onClick={() => toggleBasketSlug(tool.slug)}>
+          {saved ? "내 스택에서 빼기" : "내 스택에 담기"}
         </button>
       </div>
-
-      {feedback ? (
-        <p className="inline-feedback" role="status">
-          {feedback}
-        </p>
-      ) : null}
-
-      {previewMode !== "none" ? (
-        <div className="preview-panel">
-          <div className="preview-tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={previewMode === "adr"}
-              className={previewMode === "adr" ? "chip active" : "chip"}
-              onClick={() => setPreviewMode("adr")}
-            >
-              ADR-0001.md
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={previewMode === "pr"}
-              className={previewMode === "pr" ? "chip active" : "chip"}
-              onClick={() => setPreviewMode("pr")}
-            >
-              GitHub PR 코멘트
-            </button>
-          </div>
-          <pre className="md-preview" aria-label="생성 문서 미리보기">
-            {previewMode === "adr" ? adrMarkdown : prComment}
-          </pre>
-        </div>
-      ) : null}
-    </div>
+    </section>
   );
 }

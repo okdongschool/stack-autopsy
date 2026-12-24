@@ -1,700 +1,620 @@
 "use client";
 
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { ToolAutopsy } from "@/lib/types";
-import { extractToolsFromText } from "@/lib/tool-extract";
-import { generateIcsCalendar } from "@/lib/autopsy-engine";
-import { readBasket, subscribeBasket, writeBasket } from "@/lib/basket-storage";
-import { AutopsyView } from "./AutopsyView";
+import type { EolCyclesFile } from "@/lib/eol-cycles";
+import { fetchRepoSnapshot, parseRepoInput } from "@/lib/github-repo";
+import { LiveFetchError, explainFetchError, type ErrorExplanation } from "@/lib/live-fetch";
+import {
+  analyzeManifests,
+  defaultPathForKind,
+  detectManifestKind,
+  isEmptyAnalysis,
+  type ManifestFile,
+} from "@/lib/manifest-parse";
+import { readRepos, subscribeRepos, type WatchedRepo } from "@/lib/repo-watch";
+import { detectedFromSlugs } from "@/lib/stack-assess";
+import {
+  AI_ANSWER_SAMPLE,
+  DOCKER_SAMPLE_COMPOSE,
+  LIVE_SAMPLE_REPO,
+  PACKAGE_SAMPLE,
+  RISKY_STACK_FILES,
+} from "@/lib/samples";
 import { LiveLedgerVerifier } from "./LiveLedgerVerifier";
+import { StackReport, type AutopsyResult } from "./StackReport";
+import { Icon, StatePanel, Tabs } from "./ui";
 
-interface CategoryTab {
-  key: string;
-  name_ko: string;
-}
+type Mode = "repo" | "paste" | "browse";
+type FetchState = "idle" | "loading" | "slow" | "error" | "empty" | "ready";
 
-interface Props {
-  initialSlug: string;
-  autopsies: ToolAutopsy[];
-  categories: CategoryTab[];
-}
-
-const SCENARIO_PRESETS = [
-  {
-    id: "ai-saas",
-    label: "AI 최다 추천 SaaS 스택",
-    desc: "Terraform · Grafana · MongoDB · Redis · Cursor",
-    slugs: ["terraform", "grafana", "mongodb", "redis", "cursor"],
-  },
-  {
-    id: "backend-ops",
-    label: "신규 백엔드 인프라",
-    desc: "MySQL · Redis · Kubernetes · Prometheus",
-    slugs: ["mysql", "redis", "kubernetes", "prometheus"],
-  },
-  {
-    id: "startup-ai",
-    label: "AI 코딩 스타트업",
-    desc: "Cursor · Supabase · GitHub Actions · Sentry",
-    slugs: ["cursor", "supabase", "github-actions", "sentry"],
-  },
+const MODES: Array<{ key: Mode; label: string }> = [
+  { key: "repo", label: "GitHub 저장소" },
+  { key: "paste", label: "파일 붙여넣기" },
+  { key: "browse", label: "도구 직접 고르기" },
 ];
 
-const SAMPLE_PACKAGE_JSON = `{
-  "dependencies": {
-    "mongoose": "^8.9.0",
-    "ioredis": "^5.4.2",
-    "@sentry/nextjs": "^8.40.0",
-    "prom-client": "^15.1.3",
-    "fastify": "^5.1.0"
-  }
-}`;
+const RISKY_LABEL = "Grafana·Terraform·MongoDB·Redis 예시";
 
-export function AutopsyWorkbench({ initialSlug, autopsies, categories }: Props) {
-  const [selectedSlug, setSelectedSlug] = useState<string>(initialSlug);
-  const [stackSlugs, setStackSlugs] = useState<string[]>(SCENARIO_PRESETS[0].slugs);
-  const [activePresetId, setActivePresetId] = useState<string>(SCENARIO_PRESETS[0].id);
-  const [safeSwapPreview, setSafeSwapPreview] = useState<boolean>(false);
+interface Props {
+  autopsies: ToolAutopsy[];
+  categories: Array<{ key: string; name_ko: string }>;
+  products: EolCyclesFile["products"];
+  week: string;
+  /** Build time, so the first render matches the prerendered HTML */
+  buildMs: number;
+}
 
-  const [pasteText, setPasteText] = useState<string>("");
-  const [scanResult, setScanResult] = useState<{
-    matched: string[];
-    unrecognized: string[];
-    detectedFormat: "package_json" | "docker_compose" | "free_text";
-    emptyError: boolean;
-  } | null>(null);
+interface EmptyInfo {
+  title: string;
+  detail: string;
+  mentions: string[];
+}
 
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  const [onlyWarnings, setOnlyWarnings] = useState<boolean>(false);
-
-  const [savedBasket, setSavedBasket] = useState<string[]>([]);
-  const [simFeedback, setSimFeedback] = useState<string>("");
-  const [liveLookupTerm, setLiveLookupTerm] = useState<string>("");
-
-  const ledgerRef = useRef<HTMLDivElement>(null);
-  const liveLookupRef = useRef<HTMLDivElement>(null);
-
-  const bySlug = useMemo(() => {
-    const m: Record<string, ToolAutopsy> = {};
-    for (const a of autopsies) m[a.tool.slug] = a;
-    return m;
-  }, [autopsies]);
-
-  // Sync saved basket from localStorage and check ?stack= shared query param
-  useEffect(() => {
-    setSavedBasket(readBasket());
-    const unsub = subscribeBasket((list) => setSavedBasket(list));
-
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const qStack = params.get("stack");
-      if (qStack) {
-        const valid = qStack
-          .split(",")
-          .map((s) => s.trim())
-          .filter((s) => Boolean(bySlug[s]));
-        if (valid.length > 0) {
-          setStackSlugs(Array.from(new Set(valid)));
-          setActivePresetId("shared");
-          setSelectedSlug(valid[0]);
-        }
-      }
-    } catch {
-      // ignore invalid URL params
-    }
-    return unsub;
-  }, [bySlug]);
-
-  const active = bySlug[selectedSlug] ?? autopsies[0];
-
-  // Saved basket watch metrics (Retention loop!)
-  const savedItems = useMemo(
-    () => savedBasket.map((s) => bySlug[s]).filter((x): x is ToolAutopsy => Boolean(x)),
-    [savedBasket, bySlug]
-  );
-  const savedUrgentEol = useMemo(
-    () =>
-      savedItems
-        .filter((a) => a.eol_days_left !== null && a.eol_days_left <= 90)
-        .sort((a, b) => (a.eol_days_left ?? 999) - (b.eol_days_left ?? 999)),
-    [savedItems]
-  );
-  const savedTotalWarnings = useMemo(
-    () => savedItems.reduce((sum, a) => sum + a.key_warnings.length, 0),
-    [savedItems]
+export function AutopsyWorkbench({ autopsies, categories, products, week, buildMs }: Props) {
+  const bySlug = useMemo(() => Object.fromEntries(autopsies.map((a) => [a.tool.slug, a])), [autopsies]);
+  const tracked = useMemo(
+    () => autopsies.map((a) => ({ slug: a.tool.slug, name: a.tool.name, aliases: a.tool.aliases })),
+    [autopsies]
   );
 
-  // Stack Simulator Before vs After Safe-Swap
-  const currentStackItems = useMemo(
-    () => stackSlugs.map((s) => bySlug[s]).filter((x): x is ToolAutopsy => Boolean(x)),
-    [stackSlugs, bySlug]
+  const [mode, setMode] = useState<Mode>("repo");
+  const [fetchState, setFetchState] = useState<FetchState>("idle");
+  const [repoInput, setRepoInput] = useState("");
+  const [inputError, setInputError] = useState("");
+  const [paste, setPaste] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [failure, setFailure] = useState<ErrorExplanation | null>(null);
+  const [empty, setEmpty] = useState<EmptyInfo | null>(null);
+  const [lookupTerm, setLookupTerm] = useState("");
+  const [repos, setRepos] = useState<WatchedRepo[]>([]);
+  const [refMs, setRefMs] = useState(buildMs);
+
+  const runId = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const lastRepo = useRef("");
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  const makeResult = useCallback(
+    (origin: AutopsyResult["origin"], target: string, files: ManifestFile[]): AutopsyResult => ({
+      id: ++runId.current,
+      origin,
+      target,
+      files,
+      analysis: analyzeManifests(files, tracked),
+      repo: null,
+    }),
+    [tracked]
   );
+  const [result, setResult] = useState<AutopsyResult>(() => ({
+    id: 0,
+    origin: "example",
+    target: RISKY_LABEL,
+    files: RISKY_STACK_FILES,
+    analysis: analyzeManifests(RISKY_STACK_FILES, tracked),
+    repo: null,
+  }));
 
-  const swappedStackItems = useMemo(() => {
-    const seen = new Set<string>();
-    const out: Array<{ original: ToolAutopsy; effective: ToolAutopsy; swapped: boolean }> = [];
-    for (const item of currentStackItems) {
-      const swapTarget =
-        item.recommended_swap && bySlug[item.recommended_swap.slug]
-          ? bySlug[item.recommended_swap.slug]
-          : null;
-      if (swapTarget && !seen.has(swapTarget.tool.slug)) {
-        seen.add(swapTarget.tool.slug);
-        out.push({ original: item, effective: swapTarget, swapped: true });
-      } else {
-        seen.add(item.tool.slug);
-        out.push({ original: item, effective: item, swapped: false });
-      }
-    }
-    return out;
-  }, [currentStackItems, bySlug]);
-
-  const beforeStats = useMemo(() => {
-    const warnings = currentStackItems.reduce((acc, a) => acc + a.key_warnings.length, 0);
-    const imminentEol = currentStackItems.filter(
-      (a) => a.eol_days_left !== null && a.eol_days_left <= 60
-    ).length;
-    const licenseRisks = currentStackItems.filter((a) => a.license_risk_tier !== "permissive").length;
-    const missingSignals = currentStackItems.reduce((acc, a) => acc + a.missing_risk_keys.length, 0);
-    return { warnings, imminentEol, licenseRisks, missingSignals };
-  }, [currentStackItems]);
-
-  const afterStats = useMemo(() => {
-    const eff = swappedStackItems.map((x) => x.effective);
-    const warnings = eff.reduce((acc, a) => acc + a.key_warnings.length, 0);
-    const imminentEol = eff.filter((a) => a.eol_days_left !== null && a.eol_days_left <= 60).length;
-    const licenseRisks = eff.filter((a) => a.license_risk_tier !== "permissive").length;
-    const swappedCount = swappedStackItems.filter((x) => x.swapped).length;
-    return { warnings, imminentEol, licenseRisks, swappedCount };
-  }, [swappedStackItems]);
-
-  // Filtered tool catalog
-  const filteredTools = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return autopsies.filter((a) => {
-      if (categoryFilter !== "all" && a.category.key !== categoryFilter) return false;
-      if (onlyWarnings && a.key_warnings.length === 0) return false;
-      if (!q) return true;
-      return (
-        a.tool.name.toLowerCase().includes(q) ||
-        a.tool.slug.includes(q) ||
-        a.tool.aliases.some((al) => al.toLowerCase().includes(q)) ||
-        a.tool.official_license_note.toLowerCase().includes(q)
-      );
+  const show = useCallback((next: AutopsyResult, query: string) => {
+    setResult(next);
+    setFetchState("ready");
+    window.history.replaceState(null, "", query ? `/?${query}` : "/");
+    requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     });
-  }, [autopsies, searchQuery, categoryFilter, onlyWarnings]);
+  }, []);
 
-  function selectTool(slug: string, shouldScroll = false) {
-    setSelectedSlug(slug);
-    if (shouldScroll && ledgerRef.current) {
-      ledgerRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
+  const stopPending = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+  };
 
-  function applyPreset(preset: (typeof SCENARIO_PRESETS)[number]) {
-    setActivePresetId(preset.id);
-    setStackSlugs(preset.slugs);
-    setSafeSwapPreview(false);
-    setSimFeedback("");
-    if (preset.slugs[0]) setSelectedSlug(preset.slugs[0]);
-  }
+  const runRepo = useCallback(
+    async (input: string) => {
+      const ref = parseRepoInput(input);
+      if (!ref) {
+        setInputError(
+          input.trim()
+            ? "GitHub 저장소 주소가 아닙니다. owner/repo 또는 https://github.com/owner/repo 로 적어 주세요."
+            : "부검할 저장소를 적어 주세요. 예: vercel/next.js"
+        );
+        return;
+      }
+      const name = `${ref.owner}/${ref.repo}`;
+      setInputError("");
+      setRepoInput(name);
+      lastRepo.current = name;
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setFetchState("loading");
 
-  function handleAnalyzePaste() {
-    const trimmed = pasteText.trim();
-    if (!trimmed) {
-      setScanResult({
-        matched: [],
-        unrecognized: [],
-        detectedFormat: "free_text",
-        emptyError: true,
+      try {
+        const repo = await fetchRepoSnapshot(ref, {
+          signal: controller.signal,
+          onSlow: () => setFetchState((s) => (s === "loading" ? "slow" : s)),
+        });
+        if (abortRef.current !== controller) return;
+        const analysis = analyzeManifests(repo.files, tracked, repo.rootEntries);
+        if (isEmptyAnalysis(analysis)) {
+          setEmpty({
+            title: `${repo.fullName}: 읽을 수 있는 의존성 파일이 없습니다`,
+            detail:
+              "저장소 맨 위 폴더에서 package.json, docker-compose.yml, Dockerfile, requirements.txt, go.mod, pyproject.toml을 찾아봤지만 읽을 내용이 없었습니다. 하위 폴더에 있다면 내용을 붙여넣어 주세요.",
+            mentions: analysis.readmeMentions,
+          });
+          setFetchState("empty");
+          return;
+        }
+        show(
+          { id: ++runId.current, origin: "repo", target: repo.fullName, files: repo.files, analysis, repo },
+          `repo=${repo.fullName}`
+        );
+      } catch (err) {
+        if (abortRef.current !== controller) return;
+        if (err instanceof LiveFetchError && err.kind === "aborted") {
+          setFetchState("idle");
+          return;
+        }
+        setFailure(
+          explainFetchError(
+            err instanceof LiveFetchError ? err : new LiveFetchError("http_error", String(err), { url: name }),
+            name
+          )
+        );
+        setFetchState("error");
+      }
+    },
+    [show, tracked]
+  );
+
+  function runPaste(text: string) {
+    stopPending();
+    const content = text.trim() ? `${text.replace(/\s+$/, "")}\n` : "";
+    const path = defaultPathForKind(detectManifestKind(null, content));
+    const next = makeResult("paste", path, [{ path, content }]);
+    if (!content || (isEmptyAnalysis(next.analysis) && next.analysis.unrecognized.length === 0)) {
+      setEmpty({
+        title: content ? "붙여넣은 내용에서 도구를 찾지 못했습니다" : "붙여넣은 내용이 없습니다",
+        detail:
+          "package.json, docker-compose.yml, Dockerfile, requirements.txt, go.mod, pyproject.toml의 내용이나 도구 이름이 들어간 AI 답변을 넣어 주세요.",
+        mentions: [],
       });
+      setFetchState("empty");
       return;
     }
-    const { matchedSlugs, unrecognizedCandidates, detectedFormat } = extractToolsFromText(
-      trimmed,
-      autopsies.map((a) => ({ slug: a.tool.slug, name: a.tool.name, aliases: a.tool.aliases }))
-    );
+    show(next, "");
+  }
 
-    setScanResult({
-      matched: matchedSlugs,
-      unrecognized: unrecognizedCandidates,
-      detectedFormat,
-      emptyError: false,
-    });
-    if (matchedSlugs.length > 0) {
-      setStackSlugs(matchedSlugs);
-      setActivePresetId("custom");
-      setSafeSwapPreview(false);
-      // Prioritize showing the highest-blindspot matched tool first
-      const highestRisk = [...matchedSlugs].sort(
-        (a, b) => (bySlug[b]?.blindspot_score ?? 0) - (bySlug[a]?.blindspot_score ?? 0)
-      )[0];
-      setSelectedSlug(highestRisk ?? matchedSlugs[0]);
+  const runPicked = useCallback(
+    (slugs: string[]) => {
+      stopPending();
+      const names = slugs.map((s) => bySlug[s].tool.name);
+      show(
+        {
+          id: ++runId.current,
+          origin: "picked",
+          target: names.length > 4 ? `${names.slice(0, 4).join("·")} 외 ${names.length - 4}개` : names.join("·"),
+          files: [],
+          analysis: { tools: detectedFromSlugs(slugs), packages: [], readmeMentions: [], unrecognized: [], readFiles: [] },
+          repo: null,
+        },
+        `stack=${slugs.join(",")}`
+      );
+    },
+    [bySlug, show]
+  );
+
+  function runSample() {
+    stopPending();
+    show(makeResult("sample", RISKY_LABEL, RISKY_STACK_FILES), "");
+  }
+
+  // Shared links: ?repo=owner/name runs live, ?stack=a,b opens a hand-picked stack.
+  useEffect(() => {
+    setRefMs(Date.now());
+    const params = new URLSearchParams(window.location.search);
+    const repo = params.get("repo");
+    const slugs = [...new Set((params.get("stack") ?? "").split(",").map((s) => s.trim()))].filter((s) => bySlug[s]);
+    if (repo && parseRepoInput(repo)) runRepo(repo);
+    else if (slugs.length > 0) {
+      setMode("browse");
+      setPicked(slugs);
+      runPicked(slugs);
     }
-  }
+    return () => abortRef.current?.abort();
+    // Only on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  function saveCurrentStackToBasket() {
-    const targetSlugs = safeSwapPreview
-      ? swappedStackItems.map((x) => x.effective.tool.slug)
-      : stackSlugs;
-    const next = writeBasket([...savedBasket, ...targetSlugs]);
-    setSimFeedback(`스택 ${targetSlugs.length}종을 내 스택 워치에 저장했습니다. (총 ${next.length}개 추적 중)`);
-  }
+  useEffect(() => {
+    const load = () => setRepos(readRepos());
+    load();
+    return subscribeRepos(load);
+  }, []);
 
-  async function copyShareUrl() {
-    const targetSlugs = safeSwapPreview
-      ? swappedStackItems.map((x) => x.effective.tool.slug)
-      : stackSlugs;
-    const url = `${window.location.origin}/?stack=${targetSlugs.join(",")}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setSimFeedback("현재 스택 조합 공유 링크를 복사했습니다. 팀 슬랙·PR에 붙여넣으면 동일 조합이 바로 열립니다.");
-    } catch {
-      setSimFeedback(`공유 링크: ${url}`);
-    }
-  }
-
-  function downloadStackCalendar() {
-    const targetItems = safeSwapPreview
-      ? swappedStackItems.map((x) => x.effective)
-      : currentStackItems;
-    const ics = generateIcsCalendar(targetItems);
-    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "stack-autopsy-eol-watch.ics";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    setSimFeedback(`스택 ${targetItems.length}종의 EOL 재검토 캘린더(.ics)를 내려받았습니다.`);
-  }
-
-  function jumpToLiveLookup(term: string) {
-    setLiveLookupTerm(term);
-    liveLookupRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  const busy = fetchState === "loading" || fetchState === "slow";
+  const cancel = () => {
+    abortRef.current?.abort();
+  };
 
   return (
-    <div>
-      {/* Saved Stack Watch Bar (Clear retention & returning-user alert!) */}
-      <section className="watch-banner" aria-label="내 저장 스택 알림">
-        {savedItems.length > 0 ? (
-          <div className="watch-banner-inner">
-            <div>
-              <strong>내 저장 스택 워치 ({savedItems.length}개 추적 중 · {autopsies[0]?.edition_week_ko} 주):</strong>{" "}
-              원장 경고 <span className="mono">{savedTotalWarnings}건</span>
-              {savedUrgentEol.length > 0 ? (
-                <>
-                  {" · "}
-                  <span className="watch-alert">
-                    임박 EOL {savedUrgentEol.map((a) => `${a.tool.name} D-${a.eol_days_left}`).join(", ")}
-                  </span>
-                </>
-              ) : (
-                " · 90일 내 임박 EOL 없음"
-              )}
-            </div>
-            <div className="watch-banner-actions">
-              <Link href="/stack" className="btn btn-secondary btn-sm">
-                STACK-AUDIT 내보내기 →
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="watch-banner-inner">
-            <div>
-              <strong>저장된 내 스택 없음:</strong> 아래 시나리오나 본인 프로젝트의 <span className="mono">package.json</span>·AI 답변을 넣어 3초 만에 부검하고, 내 스택에 담아 주간 GenRank 변동과 EOL D-day를 추적하세요.
-            </div>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={saveCurrentStackToBasket}
+    <div className="workbench" data-fetch-state={fetchState}>
+      <div className="bench">
+        <Tabs tabs={MODES} active={mode} onChange={setMode} label="입력 방법" idPrefix="mode" />
+
+        <div id="mode-panel" role="tabpanel" aria-labelledby={`mode-tab-${mode}`} className="bench-panel">
+          {mode === "repo" ? (
+            <form
+              className="repo-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                runRepo(repoInput);
+              }}
             >
-              현재 조합 바로 저장
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* Stack Simulator + Safe-Swap Comparison */}
-      <section className="simulator-card" aria-label="스택 조합 부검 및 안전 치환 시뮬레이터">
-        <div className="simulator-head">
-          <div>
-            <p className="hero-kicker" style={{ marginBottom: 2 }}>
-              STEP 1 · 스택 조합 단위 부검 &amp; 원클릭 안전 대안 시뮬레이션
-            </p>
-            <h2 className="section-heading" style={{ marginBottom: 4 }}>
-              <span>AI가 권한 조합 그대로 배포하면 어디가 걸리나</span>
-            </h2>
-          </div>
-          <div className="preset-row" role="group" aria-label="실전 스택 프리셋">
-            {SCENARIO_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={activePresetId === p.id ? "chip active" : "chip"}
-                onClick={() => applyPreset(p)}
-              >
-                {p.label}
+              <label htmlFor="repo-input" className="sr-only">
+                GitHub 저장소 주소
+              </label>
+              <input
+                id="repo-input"
+                className="repo-input"
+                value={repoInput}
+                onChange={(e) => {
+                  setRepoInput(e.target.value);
+                  setInputError("");
+                }}
+                placeholder="owner/repo 또는 GitHub 주소"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                inputMode="url"
+                enterKeyHint="go"
+                aria-invalid={inputError ? true : undefined}
+                aria-describedby={inputError ? "repo-error" : undefined}
+              />
+              <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
+                {busy ? "조회 중" : "저장소 부검 실행"}
               </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Before / After KPI strip */}
-        <div className="sim-metrics">
-          <div className="sim-metric-box">
-            <span className="text-xs text-muted">원장 경고 합계</span>
-            <div className="sim-metric-val">
-              <strong className={beforeStats.warnings > 0 ? "mono metric-risk" : "mono metric-ok"}>
-                {safeSwapPreview ? afterStats.warnings : beforeStats.warnings}건
-              </strong>
-              {safeSwapPreview && beforeStats.warnings > afterStats.warnings ? (
-                <span className="status-tag status-pass status-xs">
-                  {beforeStats.warnings}건 → {afterStats.warnings}건
-                </span>
+              {inputError ? (
+                <p id="repo-error" className="field-error" role="alert">
+                  {inputError}
+                </p>
               ) : null}
-            </div>
-          </div>
-          <div className="sim-metric-box">
-            <span className="text-xs text-muted">60일 이내 EOL</span>
-            <div className="sim-metric-val">
-              <strong className={(safeSwapPreview ? afterStats.imminentEol : beforeStats.imminentEol) > 0 ? "mono metric-risk" : "mono metric-ok"}>
-                {safeSwapPreview ? afterStats.imminentEol : beforeStats.imminentEol}개
-              </strong>
-              {safeSwapPreview && beforeStats.imminentEol > afterStats.imminentEol ? (
-                <span className="status-tag status-pass status-xs">
-                  -{beforeStats.imminentEol - afterStats.imminentEol}개 해소
-                </span>
-              ) : null}
-            </div>
-          </div>
-          <div className="sim-metric-box">
-            <span className="text-xs text-muted">비허용·상용 라이선스</span>
-            <div className="sim-metric-val">
-              <strong className={(safeSwapPreview ? afterStats.licenseRisks : beforeStats.licenseRisks) > 0 ? "mono metric-warn" : "mono metric-ok"}>
-                {safeSwapPreview ? afterStats.licenseRisks : beforeStats.licenseRisks}개
-              </strong>
-              {safeSwapPreview && beforeStats.licenseRisks > afterStats.licenseRisks ? (
-                <span className="status-tag status-pass status-xs">
-                  {beforeStats.licenseRisks} → {afterStats.licenseRisks}
-                </span>
-              ) : null}
-            </div>
-          </div>
-          <div className="sim-metric-box">
-            <span className="text-xs text-muted">AI 답변 미검출 항목</span>
-            <div className="sim-metric-val">
-              <strong className="mono">{beforeStats.missingSignals}건</strong>
-              <span className="text-xs text-muted">5대 리스크 기준</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Stack tool pills showing swaps */}
-        <div className="sim-stack-list">
-          {swappedStackItems.map(({ original, effective, swapped }) => {
-            const shown = safeSwapPreview ? effective : original;
-            const isSelected = active.tool.slug === shown.tool.slug;
-            return (
-              <button
-                key={`${original.tool.slug}-${shown.tool.slug}`}
-                type="button"
-                className={isSelected ? "sim-tool-pill sim-tool-pill-active" : "sim-tool-pill"}
-                onClick={() => selectTool(shown.tool.slug, true)}
-              >
-                <span className="sim-tool-top">
-                  {safeSwapPreview && swapped ? (
-                    <>
-                      <span className="strike-muted">{original.tool.name}</span>{" "}
-                      <strong>→ {effective.tool.name}</strong>
-                    </>
-                  ) : (
-                    <strong>{shown.tool.name}</strong>
-                  )}
-                  <span
-                    className={
-                      shown.key_warnings.length > 0
-                        ? "status-dot status-dot-warn"
-                        : "status-dot status-dot-pass"
-                    }
-                    aria-hidden="true"
-                  />
-                </span>
-                <span className="sim-tool-sub mono">
-                  {shown.eol_days_left !== null && shown.eol_days_left <= 60
-                    ? `EOL D-${shown.eol_days_left}`
-                    : shown.key_warnings.length > 0
-                    ? `경고 ${shown.key_warnings.length}건`
-                    : "경고 없음"}
-                  {shown.tool.ranks.ko.rank ? ` · ko ${shown.tool.ranks.ko.rank}위` : ""}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="sim-actions">
-          {afterStats.swappedCount > 0 ? (
-            <button
-              type="button"
-              className={safeSwapPreview ? "btn btn-primary" : "btn btn-primary"}
-              onClick={() => setSafeSwapPreview((v) => !v)}
-            >
-              {safeSwapPreview
-                ? "원래 AI 추천 조합으로 되돌리기"
-                : `원장 경고 최소 대안으로 치환 (${beforeStats.warnings}건 → ${afterStats.warnings}건)`}
-            </button>
+            </form>
           ) : null}
-          <button type="button" className="btn btn-secondary" onClick={saveCurrentStackToBasket}>
-            이 조합 내 스택에 담기
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={copyShareUrl}>
-            조합 URL 공유
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={downloadStackCalendar}>
-            EOL 일정(.ics)
-          </button>
+
+          {mode === "paste" ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                runPaste(paste);
+              }}
+            >
+              <label htmlFor="paste-input" className="sr-only">
+                의존성 파일이나 AI 답변
+              </label>
+              <textarea
+                id="paste-input"
+                className="paste-input"
+                value={paste}
+                onChange={(e) => setPaste(e.target.value)}
+                placeholder="package.json, docker-compose.yml, 또는 AI가 추천한 답변을 그대로 붙여넣으세요"
+                spellCheck={false}
+              />
+              <div className="paste-row">
+                <button type="submit" className="btn btn-primary btn-lg">
+                  붙여넣은 내용 부검
+                </button>
+                <span className="muted">예시 넣기</span>
+                <button type="button" className="link-btn" onClick={() => setPaste(PACKAGE_SAMPLE)}>
+                  package.json
+                </button>
+                <button type="button" className="link-btn" onClick={() => setPaste(DOCKER_SAMPLE_COMPOSE)}>
+                  docker-compose.yml
+                </button>
+                <button type="button" className="link-btn" onClick={() => setPaste(AI_ANSWER_SAMPLE)}>
+                  AI 답변
+                </button>
+              </div>
+            </form>
+          ) : null}
+
+          {mode === "browse" ? (
+            <ToolPicker
+              autopsies={autopsies}
+              categories={categories}
+              picked={picked}
+              setPicked={setPicked}
+              onRun={() => runPicked(picked)}
+              onSample={runSample}
+              lookupTerm={lookupTerm}
+              setLookupTerm={setLookupTerm}
+            />
+          ) : null}
         </div>
-        {simFeedback ? (
-          <p className="inline-feedback" role="status">
-            {simFeedback}
-          </p>
+
+        {mode !== "browse" ? (
+          <ul className="presets" aria-label="바로 해보기">
+            <li>
+              <button type="button" onClick={runSample}>
+                <b>고위험 AI 추천 스택 체험</b>
+                <span>Grafana·Terraform·MongoDB·Redis</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setMode("repo");
+                  runRepo(LIVE_SAMPLE_REPO);
+                }}
+              >
+                <b>이 저장소 실시간 부검</b>
+                <span>{LIVE_SAMPLE_REPO}</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("paste");
+                  setPaste(DOCKER_SAMPLE_COMPOSE);
+                  runPaste(DOCKER_SAMPLE_COMPOSE);
+                }}
+              >
+                <b>Docker 풀스택 예시</b>
+                <span>docker-compose.yml</span>
+              </button>
+            </li>
+          </ul>
         ) : null}
 
-        {/* Paste AI answer / package.json / docker-compose.yml */}
-        <details className="paste-disclosure" open={Boolean(scanResult)}>
-          <summary>내 AI 답변 · package.json · docker-compose.yml 직접 붙여넣어 부검하기</summary>
-          <div className="paste-panel" style={{ marginTop: 12, marginBottom: 0 }}>
-            <label htmlFor="ai-paste-input" className="sr-only">
-              AI 추천 답변 또는 package.json / docker-compose.yml 붙여넣기
-            </label>
-            <div className="composer">
-              <textarea
-                id="ai-paste-input"
-                className="paste-textarea"
-                value={pasteText}
-                onChange={(e) => {
-                  setPasteText(e.target.value);
-                  if (scanResult) setScanResult(null);
-                }}
-                placeholder="AI 추천 답변 문장이나 package.json, docker-compose.yml을 그대로 붙여넣으세요 (브라우저 내부에서만 분석, 서버 전송 없음)"
-              />
-              <div className="paste-actions">
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    setPasteText(SAMPLE_PACKAGE_JSON);
-                    setScanResult(null);
-                  }}
-                >
-                  package.json 예시
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    setPasteText(
-                      "백엔드 DB는 MongoDB와 Redis, 배포는 Terraform과 Kubernetes, 모니터링은 Grafana를 권장합니다."
-                    );
-                    setScanResult(null);
-                  }}
-                >
-                  AI 답변 예시
-                </button>
-                <button type="button" className="btn btn-primary btn-sm" onClick={handleAnalyzePaste}>
-                  도구 추출 후 부검
-                </button>
-              </div>
-            </div>
-
-            {scanResult?.emptyError ? (
-              <p className="inline-error" role="alert">
-                분석할 내용이 비어 있습니다. AI 답변이나 package.json을 입력하거나 위 프리셋을 고르세요.
-              </p>
-            ) : null}
-
-            {scanResult && !scanResult.emptyError ? (
-              <div className="scan-result-box" role="status">
-                <div className="text-sm">
-                  <strong>
-                    감지된 도구 {scanResult.matched.length}개
-                    {scanResult.detectedFormat === "package_json"
-                      ? " (package.json 형식)"
-                      : scanResult.detectedFormat === "docker_compose"
-                      ? " (docker-compose 형식)"
-                      : ""}
-                    :
-                  </strong>{" "}
-                  {scanResult.matched.length > 0 ? (
-                    scanResult.matched.map((slug, i) => (
-                      <span key={slug}>
-                        {i > 0 ? " " : ""}
-                        <button
-                          type="button"
-                          className="chip"
-                          style={{ marginBottom: 4 }}
-                          aria-pressed={selectedSlug === slug}
-                          onClick={() => selectTool(slug, true)}
-                        >
-                          {bySlug[slug]?.tool.name ?? slug}
-                        </button>
-                      </span>
-                    ))
-                  ) : (
-                    <span>
-                      현재 추적 중인 {autopsies.length}개 원장과 일치하는 도구가 없습니다. 아래 실시간 원장 조회에서 직접 검색해 보세요.
-                    </span>
-                  )}
-                </div>
-                {scanResult.unrecognized.length > 0 ? (
-                  <div className="text-xs text-muted" style={{ marginTop: 8 }}>
-                    <span>원장 미등록 후보 (클릭 시 실시간 원장 조회): </span>
-                    {scanResult.unrecognized.map((cand) => (
-                      <button
-                        key={cand}
-                        type="button"
-                        className="chip chip-xs"
-                        style={{ marginRight: 4, marginTop: 4 }}
-                        onClick={() => jumpToLiveLookup(cand)}
-                      >
-                        {cand} 조회 ↗
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        </details>
-      </section>
-
-      {/* Compact Mobile-First Tool Finder + Category Filter */}
-      <section className="finder-section" aria-label="추적 도구 검색 및 선택">
-        <div className="finder-bar">
-          <div className="finder-search-wrap">
-            <label htmlFor="tool-filter-input" className="sr-only">
-              도구 이름 또는 라이선스 검색
-            </label>
-            <input
-              id="tool-filter-input"
-              type="search"
-              className="text-input"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="18개 도구·라이선스 검색 (예: AGPL, Redis, BSL)"
-            />
-          </div>
-          <label className="warn-toggle">
-            <input
-              type="checkbox"
-              checked={onlyWarnings}
-              onChange={(e) => setOnlyWarnings(e.target.checked)}
-            />
-            <span>경고 도구만</span>
-          </label>
-        </div>
-
-        <div className="chip-group chip-scroll-mobile" role="tablist" aria-label="카테고리 필터">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={categoryFilter === "all"}
-            className={categoryFilter === "all" ? "chip active" : "chip"}
-            onClick={() => setCategoryFilter("all")}
-          >
-            전체 ({autopsies.length})
-          </button>
-          {categories.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              role="tab"
-              aria-selected={categoryFilter === c.key}
-              className={categoryFilter === c.key ? "chip active" : "chip"}
-              onClick={() => setCategoryFilter(c.key)}
-            >
-              {c.name_ko}
-            </button>
-          ))}
-        </div>
-
-        {filteredTools.length > 0 ? (
-          <div className="tool-rail">
-            {filteredTools.map((a) => (
+        {repos.length > 0 ? (
+          <div className="watching">
+            <span className="muted">지켜보는 저장소</span>
+            {repos.slice(0, 4).map((r) => (
               <button
-                key={a.tool.slug}
+                key={r.repo}
                 type="button"
-                className="tool-chip"
-                aria-pressed={active.tool.slug === a.tool.slug}
-                onClick={() => selectTool(a.tool.slug)}
+                className="link-btn"
+                disabled={busy}
+                onClick={() => {
+                  setMode("repo");
+                  runRepo(r.repo);
+                }}
               >
-                <span
-                  className={
-                    a.eol_days_left !== null && a.eol_days_left <= 30
-                      ? "status-dot status-dot-risk"
-                      : a.key_warnings.length > 0
-                      ? "status-dot status-dot-warn"
-                      : "status-dot status-dot-pass"
-                  }
-                  aria-hidden="true"
-                />
-                <span>{a.tool.name}</span>
-                {a.key_warnings.length > 0 ? (
-                  <span className="tool-chip-count mono">{a.key_warnings.length}</span>
-                ) : null}
+                {r.repo} <span className="num">경고 {r.warnings}건</span>
               </button>
             ))}
+            <Link href="/stack">전체 보기</Link>
           </div>
-        ) : (
-          <div className="state-banner state-empty" role="status">
-            <div>
-              <strong>빈 결과:</strong> &quot;{searchQuery || "선택한 조건"}&quot;에 해당하는 추적 도구가 없습니다.
-            </div>
-            <div className="state-actions">
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  setSearchQuery("");
-                  setCategoryFilter("all");
-                  setOnlyWarnings(false);
-                }}
-              >
-                필터 초기화
+        ) : null}
+      </div>
+
+      <div ref={resultRef} className="result-anchor">
+        {fetchState === "loading" ? (
+          <StatePanel
+            kind="loading"
+            title="GitHub · endoflife.date · OSV.dev 원장을 실시간 조회 중입니다…"
+            actions={
+              <button type="button" className="btn" onClick={cancel}>
+                취소
               </button>
-              {searchQuery.trim() ? (
+            }
+          >
+            {lastRepo.current}의 의존성 파일을 읽고 있습니다.
+          </StatePanel>
+        ) : null}
+
+        {fetchState === "slow" ? (
+          <StatePanel
+            kind="slow"
+            title="응답이 2.5초 이상 지연되고 있습니다."
+            actions={
+              <>
+                <button type="button" className="btn" onClick={cancel}>
+                  요청 취소
+                </button>
+                <button type="button" className="btn" onClick={runSample}>
+                  저장된 스냅샷으로 계속
+                </button>
+              </>
+            }
+          >
+            네트워크 상태를 확인하거나 취소 후 {week} 저장 스냅샷으로 바로 진행할 수 있습니다.
+          </StatePanel>
+        ) : null}
+
+        {fetchState === "error" && failure ? (
+          <StatePanel
+            kind="error"
+            title={failure.title}
+            actions={
+              <>
+                <button type="button" className="btn btn-primary" onClick={() => runRepo(lastRepo.current)}>
+                  다시 시도
+                </button>
+                <button type="button" className="btn" onClick={runSample}>
+                  저장된 스냅샷으로 계속
+                </button>
                 <button
                   type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => jumpToLiveLookup(searchQuery.trim())}
+                  className="btn"
+                  onClick={() => {
+                    setMode("paste");
+                    setFetchState("idle");
+                  }}
                 >
-                  &quot;{searchQuery.trim()}&quot; 실시간 원장 조회 →
+                  파일 붙여넣기
                 </button>
-              ) : null}
-            </div>
-          </div>
-        )}
-      </section>
+              </>
+            }
+          >
+            {failure.detail}
+          </StatePanel>
+        ) : null}
 
-      {/* Active Tool Autopsy Report */}
-      <div ref={ledgerRef} className="ledger">
-        <AutopsyView autopsy={active} onSelectTool={(slug) => selectTool(slug, true)} />
+        {fetchState === "empty" && empty ? (
+          <StatePanel
+            kind="empty"
+            title={empty.title}
+            actions={
+              <>
+                {empty.mentions.length > 0 ? (
+                  <button type="button" className="btn btn-primary" onClick={() => runPicked(empty.mentions)}>
+                    README에 나온 도구 {empty.mentions.length}개로 부검
+                  </button>
+                ) : null}
+                <button type="button" className="btn" onClick={runSample}>
+                  예시 스택으로 보기
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setMode("paste");
+                    setFetchState("idle");
+                    requestAnimationFrame(() => document.getElementById("paste-input")?.focus());
+                  }}
+                >
+                  직접 붙여넣기
+                </button>
+              </>
+            }
+          >
+            {empty.detail}
+          </StatePanel>
+        ) : null}
+
+        {fetchState === "idle" || fetchState === "ready" ? (
+          <StackReport
+            key={result.id}
+            result={result}
+            bySlug={bySlug}
+            products={products}
+            week={week}
+            refMs={refMs}
+            onLookup={(term) => {
+              setMode("browse");
+              setLookupTerm(term);
+              requestAnimationFrame(() => document.getElementById("live-pkg-input")?.focus());
+            }}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- mode 3: pick tools ---------- */
+
+function ToolPicker({
+  autopsies,
+  categories,
+  picked,
+  setPicked,
+  onRun,
+  onSample,
+  lookupTerm,
+  setLookupTerm,
+}: {
+  autopsies: ToolAutopsy[];
+  categories: Props["categories"];
+  picked: string[];
+  setPicked: (slugs: string[]) => void;
+  onRun: () => void;
+  onSample: () => void;
+  lookupTerm: string;
+  setLookupTerm: (term: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const visible = autopsies.filter(
+    (a) =>
+      !q ||
+      a.tool.name.toLowerCase().includes(q) ||
+      a.tool.aliases.some((al) => al.toLowerCase().includes(q)) ||
+      a.tool.official_license_note.toLowerCase().includes(q)
+  );
+  const groups = categories
+    .map((c) => ({ ...c, tools: visible.filter((a) => a.category.key === c.key) }))
+    .filter((g) => g.tools.length > 0);
+
+  return (
+    <div className="picker">
+      <div className="picker-bar">
+        <label className="picker-search">
+          <Icon name="search" />
+          <span className="sr-only">도구나 라이선스 검색</span>
+          <input
+            type="search"
+            className="field"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={`${autopsies.length}개 도구 검색 (이름, AGPL, BSL)`}
+          />
+        </label>
+        <button type="button" className="btn btn-primary btn-lg" disabled={picked.length === 0} onClick={onRun}>
+          {picked.length > 0 ? `고른 ${picked.length}개 부검` : "도구를 골라 주세요"}
+        </button>
       </div>
 
-      <p className="text-xs text-muted" style={{ marginTop: 16 }}>
-        이 도구 고정 주소: <Link href={`/tools/${active.tool.slug}`}>/tools/{active.tool.slug}</Link>
-      </p>
+      {groups.length > 0 ? (
+        <div className="picker-groups">
+          {groups.map((g) => (
+            <fieldset key={g.key}>
+              <legend>
+                <Link href={`/categories/${g.key}`}>{g.name_ko}</Link>
+              </legend>
+              {g.tools.map((a) => {
+                const on = picked.includes(a.tool.slug);
+                return (
+                  <div key={a.tool.slug} className="pick">
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() =>
+                          setPicked(on ? picked.filter((s) => s !== a.tool.slug) : [...picked, a.tool.slug])
+                        }
+                      />
+                      <span>{a.tool.name}</span>
+                    </label>
+                    <Link href={`/tools/${a.tool.slug}`} aria-label={`${a.tool.name} 상세 보기`}>
+                      {a.key_warnings.length > 0 ? `경고 ${a.key_warnings.length}` : "상세"}
+                    </Link>
+                  </div>
+                );
+              })}
+            </fieldset>
+          ))}
+        </div>
+      ) : (
+        <StatePanel
+          kind="empty"
+          title={`"${query.trim()}"에 맞는 도구가 없습니다`}
+          actions={
+            <>
+              <button type="button" className="btn btn-primary" onClick={() => setLookupTerm(query.trim())}>
+                외부 원장에서 조회
+              </button>
+              <button type="button" className="btn" onClick={() => setQuery("")}>
+                검색 지우기
+              </button>
+              <button type="button" className="btn" onClick={onSample}>
+                예시 스택으로 보기
+              </button>
+            </>
+          }
+        >
+          추적하는 {autopsies.length}개 도구에는 없습니다. 아래에서 endoflife.date와 OSV.dev를 직접 조회할 수 있습니다.
+        </StatePanel>
+      )}
 
-      {/* Unregistered Package Live Lookup */}
-      <div ref={liveLookupRef} style={{ marginTop: 28 }}>
-        <LiveLedgerVerifier mode="lookup" defaultQuery={liveLookupTerm} />
-      </div>
+      <LiveLedgerVerifier mode="lookup" defaultQuery={lookupTerm} />
     </div>
   );
 }

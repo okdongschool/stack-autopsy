@@ -25,7 +25,11 @@ import type {
 import { extractToolsFromText as extractToolsFromList } from "./tool-extract";
 
 const CLIENT_SDK_OSV_SLUGS = new Set(["redis", "mongodb", "supabase", "datadog", "sentry"]);
-const SITE_URL = "https://stack-autopsy.linda1476.workers.dev";
+export const SITE_URL = "https://stack-autopsy.linda1476.workers.dev";
+
+function formatRankShort(rank: number | null): string {
+  return rank === null ? "미포함" : `${rank}위`;
+}
 
 function isFetchFailure(status: string | undefined): boolean {
   return status === "http_error" || status === "fetch_error" || status === "empty";
@@ -44,6 +48,11 @@ function formatOsvShort(slug: string, ledger: ExternalToolLedger): string {
   }
   if (ledger.osv.status === "not_mapped") return "해당 없음";
   return `조회 실패(${ledger.osv.status})`;
+}
+
+/** First clause of the verified license note, e.g. `AGPL-3.0`. */
+export function shortLicenseNote(note: string): string {
+  return note.split(/\s\(|\s—|\s\/\s공식|\s\/\sDocker|\s\/\s호스티드|\s\/\s플랫폼/)[0].trim();
 }
 
 export function computeDaysUntil(dateIso: string | null | undefined, refDateMs = Date.now()): number | null {
@@ -232,7 +241,7 @@ export function buildExternalLedgerAxis(
   if (ghFailed) hasFetchError = true;
 
   if (ghLic === "AGPL-3.0") {
-    warnings.push(`라이선스 주의: ${tool.name}은 AGPL-3.0 (수정·SaaS 제공 시 소스 공개 의무 검토 필요)`);
+    warnings.push(`라이선스 주의: ${tool.name} AGPL-3.0 (수정·SaaS 제공 시 소스 공개 의무 검토 필요)`);
   } else if (ghLic === "NOASSERTION" || /SSPL|BSL|BUSL|FSL|이중|전환/.test(tool.official_license_note)) {
     if (/SSPL|BSL|BUSL|FSL|이중|전환/.test(tool.official_license_note)) {
       warnings.push(`라이선스 확인 필수: ${tool.official_license_note}`);
@@ -483,7 +492,7 @@ export function generatePrCommentMarkdown(
   missingRisks: Array<{ key: string; label: string }>,
   editionWeek: string
 ): string {
-  const rankLine = `ko ${tool.ranks.ko.rank ?? "미포함"}위 / en ${tool.ranks.en.rank ?? "미포함"}위 / ja ${tool.ranks.ja.rank ?? "미포함"}위`;
+  const rankLine = `ko ${formatRankShort(tool.ranks.ko.rank)} / en ${formatRankShort(tool.ranks.en.rank)} / ja ${formatRankShort(tool.ranks.ja.rank)}`;
   const checks = [
     ...warnings.map((w) => `- [ ] ${w}`),
     ...(missingRisks.length > 0
@@ -514,7 +523,7 @@ export function generateCounterPrompt(
   const focus = warnings.length > 0
     ? warnings.slice(0, 3).join("; ")
     : "과금 상한, 데이터 내보내기(벤더 락인), 상용 라이선스 제약, 사용 예정 버전의 보안 권고";
-  return `${tool.name}을(를) 실제 프로덕션 프로젝트에 도입하기 전에 아래 5가지 질문에 **공식 문서 URL과 확인된 버전 기준**으로만 답해 줘. 모르는 내용은 추측하지 말고 '확인 불가'라고 적어 줘.
+  return `실제 프로덕션 프로젝트에 ${tool.name} 도입을 결정하기 전에 아래 5가지 질문에 **공식 문서 URL과 확인된 버전 기준**으로만 답해 줘. 모르는 내용은 추측하지 말고 '확인 불가'라고 적어 줘.
 
 1. 현재 확인된 쟁점 검증: ${focus}
 2. 무료·최소 요금제에서 운영 비용이 급증하는 조건(트래픽·시트·데이터 저장량·과금 단위)은 무엇인가?
@@ -641,7 +650,7 @@ export function buildToolAutopsy(
         slug: altSlug,
         name: altTool.name,
         ko_rank: isBootstrap ? null : altTool.ranks.ko.rank,
-        license_label: altLedger.github.license ?? "비공개/상용",
+        license_label: shortLicenseNote(altTool.official_license_note),
         llms_txt: Boolean(altLedger.docs.llms_txt_present),
         reason: reasonParts.join(" · "),
       };
@@ -743,18 +752,18 @@ export function buildBlindspotReport(autopsies: ToolAutopsy[]): BlindspotReport 
     .map((a) => {
       const facts: string[] = [];
       if (a.eol_days_left !== null && a.eol_days_left <= 120) {
-        facts.push(`EOL D-${a.eol_days_left} (${a.ledger.eol.nearest_active_eol_date})`);
+        facts.push(`${a.ledger.eol.nearest_active_eol_date} 지원 종료 (D-${a.eol_days_left})`);
       }
       if (a.license_risk_tier === "copyleft_or_source_available") {
         facts.push(a.tool.official_license_note.split("(")[0].trim());
       } else if (a.license_risk_tier === "proprietary") {
-        facts.push("비공개 상용/공개 저장소 없음");
+        facts.push("비공개 상용 제품");
       }
       if (a.missing_risk_keys.length > 0) {
-        facts.push(`AI 답변 미검출 ${a.missing_risk_keys.length}/5`);
+        facts.push(`AI 답변이 위험 5가지 중 ${a.missing_risk_keys.length}가지를 말하지 않음`);
       }
       if (a.rank_spread !== null && a.rank_spread >= 8) {
-        facts.push(`언어별 최대 ${a.rank_spread}계단 편차`);
+        facts.push(`언어권 순위 차이 ${a.rank_spread}계단`);
       }
       return {
         slug: a.tool.slug,
@@ -773,7 +782,7 @@ export function buildBlindspotReport(autopsies: ToolAutopsy[]): BlindspotReport 
         license_note: a.tool.official_license_note,
         warnings: a.key_warnings,
         missing_risk_labels: a.missing_risk_keys.map((m) => m.label),
-        summary_fact: facts.join(" · ") || "원장 점검 참고",
+        summary_fact: facts.join(", ") || "원장 경고 없음",
       };
     });
 

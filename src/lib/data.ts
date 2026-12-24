@@ -7,11 +7,13 @@ import type {
   GenRankSnapshotFile,
   GenRankToolEntry,
 } from "./types";
+import type { EolCyclesFile } from "./eol-cycles";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 
 let cachedGenRank: GenRankSnapshotFile | null = null;
 let cachedLedger: ExternalLedgerFile | null = null;
+let cachedCycles: EolCyclesFile | null = null;
 
 export function loadGenRankSnapshot(forceReload = false): GenRankSnapshotFile {
   if (!cachedGenRank || forceReload) {
@@ -27,6 +29,15 @@ export function loadExternalLedger(forceReload = false): ExternalLedgerFile {
     cachedLedger = JSON.parse(raw) as ExternalLedgerFile;
   }
   return cachedLedger;
+}
+
+/** Per-version support dates (scripts/sync-cycles.mjs). */
+export function loadEolCycles(): EolCyclesFile {
+  if (!cachedCycles) {
+    const raw = fs.readFileSync(path.join(DATA_DIR, "eol-cycles.json"), "utf-8");
+    cachedCycles = JSON.parse(raw) as EolCyclesFile;
+  }
+  return cachedCycles;
 }
 
 export function getAllTools(): GenRankToolEntry[] {

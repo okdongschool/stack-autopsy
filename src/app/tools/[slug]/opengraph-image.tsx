@@ -36,7 +36,7 @@ export default async function ToolOpenGraphImage({
       ? `Cycle ${autopsy.ledger.eol.latest_cycle}`
       : "EOL Not Tracked";
   const spdx = autopsy?.ledger.github.license ?? "Proprietary/Closed";
-  const accent = score >= 60 ? "#b42318" : score >= 30 ? "#9a3412" : "#166534";
+  const accent = score >= 60 ? "#B42318" : score >= 30 ? "#9A5B13" : "#166534";
 
   return new ImageResponse(
     (
@@ -47,14 +47,14 @@ export default async function ToolOpenGraphImage({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#f7f5f0",
-          color: "#141413",
+          backgroundColor: "#F6F3EC",
+          color: "#141619",
           padding: "56px 68px",
-          border: "1px solid #d6d1c7",
+          border: "1px solid #DDD7CA",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#57534e" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#525860" }}>
           <span>{`STACKAUTOPSY · ${catEn.toUpperCase()}`}</span>
           <span>{`GENRANK ${week} · SOURCE: GENRANK.COM`}</span>
         </div>
@@ -68,16 +68,16 @@ export default async function ToolOpenGraphImage({
                 flexDirection: "column",
                 alignItems: "flex-end",
                 padding: "14px 24px",
-                backgroundColor: "#efebe3",
+                backgroundColor: "#FFFDF8",
                 borderRadius: 8,
               }}
             >
-              <span style={{ fontSize: 18, color: "#57534e" }}>BLINDSPOT SCORE</span>
+              <span style={{ fontSize: 18, color: "#525860" }}>BLINDSPOT SCORE</span>
               <span style={{ fontSize: 42, fontWeight: 700, color: accent }}>{`${score} / 100`}</span>
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: 20, fontSize: 26, color: "#44403c" }}>
+          <div style={{ display: "flex", gap: 20, fontSize: 26, color: "#525860" }}>
             <span>{`GenRank: ko #${ko} · en #${en} · ja #${ja}`}</span>
             <span>|</span>
             <span>{`Warnings: ${warnCount}`}</span>
@@ -89,8 +89,8 @@ export default async function ToolOpenGraphImage({
             display: "flex",
             justifyContent: "space-between",
             fontSize: 22,
-            color: "#57534e",
-            borderTop: "1px solid #d6d1c7",
+            color: "#525860",
+            borderTop: "1px solid #DDD7CA",
             paddingTop: 22,
           }}
         >

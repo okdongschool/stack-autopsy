@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-22T13:35:57.541Z",
+  "synced_at": "2026-12-28T07:36:21.685Z",
   "source_note": "Live unauthenticated public API fetches (endoflife.date, OSV.dev, GitHub REST API, official robots.txt/llms.txt). robots.txt respected.",
   "tool_count": 18,
   "tools": {
@@ -28,11 +28,11 @@
         "status": "ok",
         "repo": "postgres/postgres",
         "source_url": "https://github.com/postgres/postgres",
-        "stars": 23301,
-        "forks": 6124,
+        "stars": 23389,
+        "forks": 6127,
         "open_issues": 0,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-27",
         "license": "NOASSERTION"
       },
       "docs": {
@@ -48,7 +48,7 @@
         "llms_txt_url": "https://www.postgresql.org/llms.txt",
         "llms_txt_present": false,
         "llms_txt_status": 404,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "mysql": {
@@ -76,9 +76,9 @@
         "status": "ok",
         "repo": "mysql/mysql-server",
         "source_url": "https://github.com/mysql/mysql-server",
-        "stars": 12553,
-        "forks": 4453,
-        "open_issues": 164,
+        "stars": 12560,
+        "forks": 4451,
+        "open_issues": 178,
         "archived": false,
         "pushed_at": "2026-12-21",
         "license": "NOASSERTION"
@@ -96,7 +96,7 @@
         "llms_txt_url": "https://dev.mysql.com/llms.txt",
         "llms_txt_present": false,
         "llms_txt_status": 404,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "redis": {
@@ -135,11 +135,11 @@
         "status": "ok",
         "repo": "redis/redis",
         "source_url": "https://github.com/redis/redis",
-        "stars": 78117,
-        "forks": 25005,
-        "open_issues": 3212,
+        "stars": 78166,
+        "forks": 24999,
+        "open_issues": 3246,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "NOASSERTION"
       },
       "docs": {
@@ -155,7 +155,7 @@
         "llms_txt_url": "https://redis.io/llms.txt",
         "llms_txt_present": true,
         "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "mongodb": {
@@ -204,11 +204,11 @@
         "status": "ok",
         "repo": "mongodb/mongo",
         "source_url": "https://github.com/mongodb/mongo",
-        "stars": 28778,
-        "forks": 5882,
-        "open_issues": 57,
+        "stars": 28864,
+        "forks": 5879,
+        "open_issues": 59,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "NOASSERTION"
       },
       "docs": {
@@ -216,15 +216,15 @@
         "robots_url": "https://www.mongodb.com/robots.txt",
         "robots_found": true,
         "crawlers": {
-          "gptbot": "open",
-          "claudebot": "open",
-          "google-extended": "open"
+          "gptbot": "closed",
+          "claudebot": "closed",
+          "google-extended": "closed"
         },
         "sitemap_present": true,
         "llms_txt_url": "https://www.mongodb.com/llms.txt",
-        "llms_txt_present": true,
-        "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "llms_txt_present": false,
+        "llms_txt_status": "blocked_by_robots",
+        "checked_at": "2026-12-28"
       }
     },
     "supabase": {
@@ -248,11 +248,11 @@
         "status": "ok",
         "repo": "supabase/supabase",
         "source_url": "https://github.com/supabase/supabase",
-        "stars": 116307,
-        "forks": 14792,
-        "open_issues": 1543,
+        "stars": 116516,
+        "forks": 14825,
+        "open_issues": 1635,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "Apache-2.0"
       },
       "docs": {
@@ -268,7 +268,7 @@
         "llms_txt_url": "https://supabase.com/llms.txt",
         "llms_txt_present": true,
         "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "sqlite": {
@@ -296,11 +296,11 @@
         "status": "ok",
         "repo": "sqlite/sqlite",
         "source_url": "https://github.com/sqlite/sqlite",
-        "stars": 11432,
-        "forks": 1767,
+        "stars": 11476,
+        "forks": 1776,
         "open_issues": 26,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-27",
         "license": "NOASSERTION"
       },
       "docs": {
@@ -316,7 +316,7 @@
         "llms_txt_url": "https://www.sqlite.org/llms.txt",
         "llms_txt_present": false,
         "llms_txt_status": 404,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "vscode": {
@@ -335,11 +335,11 @@
         "status": "ok",
         "repo": "microsoft/vscode",
         "source_url": "https://github.com/microsoft/vscode",
-        "stars": 194648,
-        "forks": 43489,
-        "open_issues": 20871,
+        "stars": 194787,
+        "forks": 43531,
+        "open_issues": 20777,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "MIT"
       },
       "docs": {
@@ -355,7 +355,7 @@
         "llms_txt_url": "https://code.visualstudio.com/llms.txt",
         "llms_txt_present": true,
         "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "cursor": {
@@ -387,7 +387,7 @@
         "llms_txt_url": "https://docs.cursor.com/llms.txt",
         "llms_txt_present": false,
         "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "neovim": {
@@ -406,11 +406,11 @@
         "status": "ok",
         "repo": "neovim/neovim",
         "source_url": "https://github.com/neovim/neovim",
-        "stars": 104539,
-        "forks": 7423,
-        "open_issues": 2020,
+        "stars": 104623,
+        "forks": 7414,
+        "open_issues": 2047,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "NOASSERTION"
       },
       "docs": {
@@ -426,7 +426,7 @@
         "llms_txt_url": "https://neovim.io/llms.txt",
         "llms_txt_present": false,
         "llms_txt_status": 404,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "intellij-idea": {
@@ -445,11 +445,11 @@
         "status": "ok",
         "repo": "JetBrains/intellij-community",
         "source_url": "https://github.com/JetBrains/intellij-community",
-        "stars": 20817,
-        "forks": 6198,
-        "open_issues": 174,
+        "stars": 20830,
+        "forks": 6201,
+        "open_issues": 179,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "NOASSERTION"
       },
       "docs": {
@@ -457,15 +457,15 @@
         "robots_url": "https://www.jetbrains.com/robots.txt",
         "robots_found": true,
         "crawlers": {
-          "gptbot": "open",
-          "claudebot": "open",
-          "google-extended": "open"
+          "gptbot": "closed",
+          "claudebot": "closed",
+          "google-extended": "closed"
         },
         "sitemap_present": true,
         "llms_txt_url": "https://www.jetbrains.com/llms.txt",
         "llms_txt_present": false,
-        "llms_txt_status": 404,
-        "checked_at": "2026-12-22"
+        "llms_txt_status": "blocked_by_robots",
+        "checked_at": "2026-12-28"
       }
     },
     "docker": {
@@ -514,11 +514,11 @@
         "status": "ok",
         "repo": "moby/moby",
         "source_url": "https://github.com/moby/moby",
-        "stars": 72468,
-        "forks": 19228,
-        "open_issues": 4037,
+        "stars": 72528,
+        "forks": 19192,
+        "open_issues": 4044,
         "archived": false,
-        "pushed_at": "2026-12-21",
+        "pushed_at": "2026-12-27",
         "license": "Apache-2.0"
       },
       "docs": {
@@ -534,7 +534,7 @@
         "llms_txt_url": "https://docs.docker.com/llms.txt",
         "llms_txt_present": true,
         "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "kubernetes": {
@@ -583,11 +583,11 @@
         "status": "ok",
         "repo": "kubernetes/kubernetes",
         "source_url": "https://github.com/kubernetes/kubernetes",
-        "stars": 127873,
-        "forks": 44631,
-        "open_issues": 3319,
+        "stars": 127951,
+        "forks": 44630,
+        "open_issues": 3346,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-27",
         "license": "Apache-2.0"
       },
       "docs": {
@@ -603,7 +603,7 @@
         "llms_txt_url": "https://kubernetes.io/llms.txt",
         "llms_txt_present": false,
         "llms_txt_status": 404,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "terraform": {
@@ -652,11 +652,11 @@
         "status": "ok",
         "repo": "hashicorp/terraform",
         "source_url": "https://github.com/hashicorp/terraform",
-        "stars": 50574,
-        "forks": 10601,
-        "open_issues": 1960,
+        "stars": 50658,
+        "forks": 10608,
+        "open_issues": 1966,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-23",
         "license": "NOASSERTION"
       },
       "docs": {
@@ -672,7 +672,7 @@
         "llms_txt_url": "https://developer.hashicorp.com/llms.txt",
         "llms_txt_present": false,
         "llms_txt_status": 404,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "github-actions": {
@@ -691,9 +691,9 @@
         "status": "ok",
         "repo": "actions/runner",
         "source_url": "https://github.com/actions/runner",
-        "stars": 6480,
-        "forks": 1536,
-        "open_issues": 580,
+        "stars": 6494,
+        "forks": 1541,
+        "open_issues": 583,
         "archived": false,
         "pushed_at": "2026-12-21",
         "license": "MIT"
@@ -711,7 +711,7 @@
         "llms_txt_url": "https://docs.github.com/llms.txt",
         "llms_txt_present": true,
         "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "prometheus": {
@@ -760,11 +760,11 @@
         "status": "ok",
         "repo": "prometheus/prometheus",
         "source_url": "https://github.com/prometheus/prometheus",
-        "stars": 68518,
-        "forks": 11183,
-        "open_issues": 1304,
+        "stars": 68486,
+        "forks": 11218,
+        "open_issues": 1332,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "Apache-2.0"
       },
       "docs": {
@@ -780,7 +780,7 @@
         "llms_txt_url": "https://prometheus.io/llms.txt",
         "llms_txt_present": false,
         "llms_txt_status": 404,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "grafana": {
@@ -792,8 +792,8 @@
         "source_url": "https://endoflife.date/grafana",
         "api_url": "https://endoflife.date/api/grafana.json",
         "latest_cycle": "13.4",
-        "latest_release": "13.4.0",
-        "latest_release_date": "2026-12-08",
+        "latest_release": "13.4.1",
+        "latest_release_date": "2026-12-22",
         "active_cycle_count": 6,
         "expired_cycle_count": 25,
         "total_cycle_count": 31,
@@ -809,6 +809,11 @@
         "advisories_since_2024": 92,
         "latest_ids": [
           {
+            "id": "GHSA-q53q-gxq9-mgrj",
+            "published": "2025-05-22",
+            "summary": "Grafana Cross-Site-Scripting (XSS) via custom loaded frontend plugin"
+          },
+          {
             "id": "GO-2025-4153",
             "published": "2025-11-25",
             "summary": "Grafana Incorrect Privilege Assignment vulnerability in github.com/grafana/grafana"
@@ -817,11 +822,6 @@
             "id": "GO-2025-3766",
             "published": "2025-07-28",
             "summary": "Grafana long dashboard title or panel name causes unresponsives in github.com/grafana/grafana"
-          },
-          {
-            "id": "GHSA-p5x9-j974-rpfp",
-            "published": "2026-04-15",
-            "summary": "Grafana legacy correlations allow cross-tenant disclosure and deletion"
           }
         ]
       },
@@ -829,11 +829,11 @@
         "status": "ok",
         "repo": "grafana/grafana",
         "source_url": "https://github.com/grafana/grafana",
-        "stars": 78679,
+        "stars": 78624,
         "forks": 15132,
-        "open_issues": 3115,
+        "open_issues": 3140,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "AGPL-3.0"
       },
       "docs": {
@@ -849,7 +849,7 @@
         "llms_txt_url": "https://grafana.com/llms.txt",
         "llms_txt_present": true,
         "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "datadog": {
@@ -884,11 +884,11 @@
         "status": "ok",
         "repo": "DataDog/datadog-agent",
         "source_url": "https://github.com/DataDog/datadog-agent",
-        "stars": 3788,
-        "forks": 1556,
-        "open_issues": 815,
+        "stars": 3793,
+        "forks": 1559,
+        "open_issues": 849,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "Apache-2.0"
       },
       "docs": {
@@ -904,7 +904,7 @@
         "llms_txt_url": "https://docs.datadoghq.com/llms.txt",
         "llms_txt_present": true,
         "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     },
     "sentry": {
@@ -944,11 +944,11 @@
         "status": "ok",
         "repo": "getsentry/sentry",
         "source_url": "https://github.com/getsentry/sentry",
-        "stars": 46023,
-        "forks": 5021,
-        "open_issues": 1939,
+        "stars": 46060,
+        "forks": 5022,
+        "open_issues": 1964,
         "archived": false,
-        "pushed_at": "2026-12-22",
+        "pushed_at": "2026-12-28",
         "license": "NOASSERTION"
       },
       "docs": {
@@ -964,7 +964,7 @@
         "llms_txt_url": "https://docs.sentry.io/llms.txt",
         "llms_txt_present": true,
         "llms_txt_status": 200,
-        "checked_at": "2026-12-22"
+        "checked_at": "2026-12-28"
       }
     }
   }
